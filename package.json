@@ -1,0 +1,47 @@
+{
+  "name": "@animark-org/mcp",
+  "version": "2.0.0",
+  "description": "AniMark MCP bridge: a small stdio-to-HTTPS connector for Claude Code, Cursor, Windsurf, Cline and other MCP clients",
+  "type": "module",
+  "bin": {
+    "animark-mcp": "bin/animark-mcp.js"
+  },
+  "files": [
+    "bin/",
+    "dist/",
+    "src/",
+    "docs/",
+    "README.zh-CN.md",
+    "CHANGELOG.md",
+    "SECURITY.md"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "build": "tsc",
+    "test": "node --test test/client.test.mjs test/stdio-smoke.test.mjs",
+    "prepack": "npm run build"
+  },
+  "license": "ISC",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/animark-org/mcp-server.git"
+  },
+  "homepage": "https://github.com/animark-org/mcp-server",
+  "bugs": {
+    "url": "https://github.com/animark-org/mcp-server/issues"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "1.32.2",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "20.19.43",
+    "typescript": "5.9.3"
+  }
+}
