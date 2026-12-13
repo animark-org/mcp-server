@@ -5,6 +5,7 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { BridgeClient, loadConfig } from "./client.js";
+import { runInit } from "./init.js";
 import { GUIDELINES, INSTRUCTIONS } from "./rules.js";
 import { registerTools } from "./tools.js";
 import { VERSION } from "./version.js";
@@ -23,6 +24,7 @@ export function createServer(client: BridgeClient): McpServer {
 const HELP = `animark-mcp ${VERSION} - AniMark MCP bridge (stdio <-> HTTPS)
 
 Run without arguments from an MCP client. Options: --version, --help
+"animark-mcp init" writes the client configuration (see "init --help").
 
 Environment:
   ANIMARK_API_URL          endpoint (default https://www.animark.org/api/mcp), https only
@@ -33,6 +35,10 @@ Client setup guides: https://github.com/animark-org/mcp-server/tree/main/docs
 `;
 
 export async function main(args: string[] = []): Promise<void> {
+  if (args[0] === "init") {
+    process.exitCode = await runInit(args.slice(1));
+    return;
+  }
   if (args.includes("--version")) {
     process.stdout.write(VERSION + "\n");
     return;
@@ -42,11 +48,8 @@ export async function main(args: string[] = []): Promise<void> {
     return;
   }
   if (args.length > 0) {
-    // 1.x shipped an "init" installer. Fail loudly instead of silently starting a server.
-    process.stderr.write(
-      `[animark-mcp] unknown argument "${args[0]}". This bridge does not edit client configuration files (the 1.x "init" command was removed).\n` +
-        "See https://github.com/animark-org/mcp-server/tree/main/docs for setup.\n",
-    );
+    // Fail loudly instead of silently starting a server.
+    process.stderr.write(`[animark-mcp] unknown argument "${args[0]}". Run "animark-mcp --help".\n`);
     process.exitCode = 2;
     return;
   }

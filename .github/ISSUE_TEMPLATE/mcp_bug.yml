@@ -1,0 +1,62 @@
+name: MCP bug / 缺陷反馈
+description: The bridge or a tool call does not work as expected. 桥接器或工具调用异常。
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This tracker is public. Remove API keys, internal hostnames and confidential names before posting.
+        本工单公开可见，请先移除 API Key、内部主机名和保密名称。
+  - type: input
+    id: version
+    attributes:
+      label: "@animark-org/mcp version / 版本"
+      placeholder: "animark-mcp --version"
+    validations:
+      required: true
+  - type: input
+    id: node
+    attributes:
+      label: Node.js version / Node 版本
+      placeholder: "node -v"
+    validations:
+      required: true
+  - type: dropdown
+    id: install
+    attributes:
+      label: How do you run it? / 运行方式
+      options:
+        - npx
+        - Global install / 全局安装
+        - From source / 源码
+    validations:
+      required: true
+  - type: dropdown
+    id: client
+    attributes:
+      label: MCP client / 客户端
+      options:
+        - Claude Code
+        - Claude Desktop
+        - Cursor
+        - Windsurf
+        - Cline
+        - Other / 其他
+    validations:
+      required: true
+  - type: textarea
+    id: input
+    attributes:
+      label: Reproduction input / 复现输入
+      description: Tool name and arguments, or the smallest `.animark` text that shows the problem. 工具名与参数，或最小复现图表代码。
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: What happened, and what did you expect? / 实际与期望结果
+      description: Include error codes and stderr output. 请附错误码与 stderr 日志。
+    validations:
+      required: true

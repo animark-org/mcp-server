@@ -21,7 +21,7 @@
   "scripts": {
     "typecheck": "tsc --noEmit",
     "build": "tsc",
-    "test": "node --test test/client.test.mjs test/stdio-smoke.test.mjs",
+    "test": "node --test test/client.test.mjs test/init.test.mjs test/stdio-smoke.test.mjs",
     "prepack": "npm run build"
   },
   "license": "ISC",

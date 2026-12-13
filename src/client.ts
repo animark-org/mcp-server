@@ -1,5 +1,6 @@
 /**
- * Everything that leaves this process, and everything that touches the file system, is in this file.
+ * Everything the running server sends out or writes to disk is in this file.
+ * (The separate `init` command edits client configuration files: see init.ts.)
  * - Network: fetch() to the configured HTTPS endpoint only. Redirects are refused.
  * - File system: writes one .svg, only when render_diagram is called with outputPath.
  * - Environment: reads only the variables named in loadConfig().

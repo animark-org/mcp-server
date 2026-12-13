@@ -1,0 +1,99 @@
+# AniMark MCP Server
+
+[English](README.md) · **简体中文**
+
+`@animark-org/mcp`（v2.0.0）是开源、零混淆的轻量级 stdio ↔ HTTPS 协议桥接器，把 Claude Code、Cursor、Windsurf、Cline 等 MCP 客户端接入 [AniMark](https://www.animark.org)，让 AI 助手可以绘制、校验、审计、渲染并保存图表（40 种类型）。
+
+本仓库即完整的客户端。解析、布局与渲染在 AniMark 服务端完成，不在本仓库内。
+
+> **发布状态：** 2.0.0 尚未发布到 npm，它所依赖的托管端点 `/api/mcp` 也尚未上线。在此之前请参考[从源码运行](#从源码运行)。
+
+## 快速开始
+
+需要 Node.js 20 或更高版本。在项目目录执行：
+
+```bash
+npx @animark-org/mcp@2.0.0 init
+```
+
+该命令在 `./.mcp.json`（Claude Code）与 `./.cursor/mcp.json`（Cursor）中写入 `animark` 条目，保留原有内容，并为改动过的文件生成备份。
+
+| 选项 | 作用 |
+|---|---|
+| `--client claude-code\|cursor\|all` | 指定客户端（默认 `all`） |
+| `--global` | 改写 `~/.claude.json` 与 `~/.cursor/mcp.json` |
+| `--dry-run` | 仅预览改动 |
+| `--uninstall` | 移除条目 |
+
+也可手动配置：
+
+```json
+{
+  "mcpServers": {
+    "animark": {
+      "command": "npx",
+      "args": ["-y", "@animark-org/mcp@2.0.0"]
+    }
+  }
+}
+```
+
+分步指南（英文）：[Claude Code](docs/claude-code.md) · [Cursor](docs/cursor.md) · [Windsurf 与 Cline](docs/windsurf-and-cline.md)
+
+## 工具
+
+| 工具 | 用途 | 需要 API Key |
+|---|---|---|
+| `list_diagram_types` | 全部图表类型及最小示例 | 否 |
+| `validate_dsl` | 解析 DSL，按行报错 | 否 |
+| `lint_architecture` | 架构反模式检查 | 否 |
+| `render_diagram` | SVG、PNG 预览（如可用）与 Studio 链接 | 否 |
+| `sync_to_cloud` | 保存图表到工作区 | 是 |
+| `list_workspaces` | 列出可写入的工作区 | 是 |
+
+另提供提示词 `diagramming_guidelines`：图表类型选择、DSL 约束与「先校验后渲染」流程（[源码](src/rules.ts)）。
+
+## 配置
+
+| 变量 | 默认值 | 用途 |
+|---|---|---|
+| `ANIMARK_API_URL` | `https://www.animark.org/api/mcp` | 端点（自托管或网关，仅支持 HTTPS） |
+| `ANIMARK_API_KEY` | 无 | API 令牌（**设置 → API Tokens**），拥有账号写权限，切勿提交到仓库 |
+| `ANIMARK_MCP_OUTPUT_DIR` | 工作目录 | `outputPath` 的根目录 |
+
+1.x 的 `ANIMARK_API_BASE_URL` 与 `ANIMARK_API_TOKEN` 仍然有效。
+
+## 安全承诺
+
+- **单一出站目标：** 服务进程仅请求 `https://www.animark.org`（除非你设置了 `ANIMARK_API_URL`），拒绝重定向。
+- **不读源码：** 绝不打开或遍历你的项目源码目录。
+- **不采集环境变量：** 仅读取上表中的变量；其中只有 API Key 会随 `Authorization` 请求头发送。
+- **无遥测、无子进程、无混淆。**
+- **写入范围有限：** 你通过 `outputPath` 指定的 `.svg`，以及执行 `init` 时的客户端配置文件。
+- **可固定版本：** `@animark-org/mcp@2.0.0`，传递依赖由 `npm-shrinkwrap.json` 锁定。
+
+**哪些内容会离开本机：** 每次工具调用的参数，包括图表文本。读过代码的 AI 助手可能把服务名、表名或主机名写进图表。用于涉密系统前请阅读 [docs/enterprise-security.md](docs/enterprise-security.md)。
+
+## 从源码运行
+
+```bash
+git clone https://github.com/animark-org/mcp-server.git
+cd mcp-server
+npm ci && npm run build && npm test
+```
+
+然后在客户端中配置 `"command": "node", "args": ["/绝对路径/mcp-server/bin/animark-mcp.js"]`。
+
+## 从 1.x 升级
+
+2.0.0 用本桥接器替换了本地打包的服务端。`init` 现仅支持 Claude Code 与 Cursor，默认写项目级文件，不再安装规则文件。详见 [CHANGELOG.md](CHANGELOG.md)。
+
+## 反馈与安全
+
+- 桥接器与客户端配置：[本仓库 Issue](https://github.com/animark-org/mcp-server/issues/new/choose)
+- 通用图表排版与渲染问题：[animark-org/animark](https://github.com/animark-org/animark/issues/new/choose)
+- 安全漏洞请私下报告，见 [SECURITY.md](SECURITY.md)
+
+## 许可
+
+[ISC](LICENSE)。许可范围仅限本桥接器，不包括托管的 AniMark 服务。

@@ -1,0 +1,37 @@
+name: Client setup / 客户端配置问题
+description: Claude Code, Cursor, Windsurf or Cline does not load the server. 客户端无法加载服务。
+title: "[Setup]: "
+labels: ["client-config"]
+body:
+  - type: dropdown
+    id: client
+    attributes:
+      label: MCP client / 客户端
+      options:
+        - Claude Code
+        - Cursor
+        - Windsurf
+        - Cline
+        - Claude Desktop
+        - Other / 其他
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Client version, OS and Node.js version / 客户端版本、系统与 Node 版本
+    validations:
+      required: true
+  - type: textarea
+    id: config
+    attributes:
+      label: Configuration / 配置内容
+      description: Remove API keys first. 请先删除 API Key。
+      render: json
+    validations:
+      required: true
+  - type: textarea
+    id: log
+    attributes:
+      label: Error message or client log / 报错或客户端日志
+      render: text

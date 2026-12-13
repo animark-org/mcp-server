@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: General product and rendering issues / 产品通用问题与渲染问题
+    url: https://github.com/animark-org/animark/issues/new/choose
+    about: Studio, diagram layout, text size, edge routing or export problems go to the main tracker. Studio、排版、字号、连线、导出问题请提交到主仓库。
+  - name: Security vulnerability / 安全漏洞
+    url: https://github.com/animark-org/mcp-server/security/policy
+    about: Do not open a public issue; email ops@animark.org. 请勿公开提交，发邮件至 ops@animark.org。
