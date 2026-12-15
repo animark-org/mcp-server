@@ -113,6 +113,9 @@ Write the DSL, then always check it with the tools. Do not hand over unchecked D
 
 - Highlight with `current: true` (the node the story is about) and `critical: true` (bottleneck or failure).
   Not every type accepts them: `architecture` rejects both. Never write `isActive` or `isCrit`.
+- `@pin` exists only in 16 types (curved: `c4`, `contextmap`, `eventstorming`, `dependency`, `tree`; orthogonal: `flowchart`,
+  `architecture`, `class`, `er`, `blastradius`, `state`, `deployment`, `block`, `ibd`, `package`, `org`). Never write it
+  for other types. Chaos Sim covers 17 types (16 graph types plus `sequence`); details in the reference file.
 - Property blocks are unquoted: `{ status: degraded, particles: true }`.
 - Severed or circuit-broken links use `-x` in `blastradius`:
 

@@ -119,10 +119,28 @@ a -> b
 @pin a (120, 80)
 ```
 
-- Supported by `flowchart`, `architecture`, `c4`, `er`, `class` and `blastradius`.
+- Supported by 16 types, grouped by default edge routing:
+  - Curved (stays a smooth cubic Bezier after a pin or a Studio drag, unless an edge sets `routing: orthogonal`): `c4`, `contextmap`, `eventstorming`, `dependency`, `tree`.
+  - Orthogonal: `flowchart`, `architecture`, `class`, `er`, `blastradius`, `state`, `deployment`, `block`, `ibd`, `package`, `org`.
+  - Not supported (24 types, do not emit `@pin`): `sequence`, `swimlane`, `timeline`, `gantt`, `gitgraph`, `kanban`, `journey`, `pipeline`, `decision`, `quadrant`, `wardley`, `sankey`, `chord`, `mindmap`, `wbs`, `fishbone`, `requirement`, `usecase`, `parametric`, `component`, `lineage`, `tracing`, `consensus`, `capabilitymap`.
 - Values are limited to -20000..20000. The last line for a node wins. A bad line is reported as `PIN_SYNTAX`.
 - Do not invent coordinates to tidy a new diagram; let the layout place nodes. Keep existing `@pin` lines when
   editing a file, and remove the line of a node you delete.
+
+## Chaos Sim
+
+Studio's Chaos Sim lets a viewer click to inject failures. It works in 17 types; write the DSL so the
+propagation is meaningful, and do not promise it for any other type.
+
+- **Graph mode (16):** `architecture`, `c4`, `flowchart`, `blastradius`, `deployment`, `component`, `dependency`,
+  `block`, `ibd`, `tracing`, `lineage`, `pipeline`, `consensus`, `eventstorming`, `state`, `swimlane`.
+  - Synchronous solid edges pass a down or degraded state to downstream nodes.
+  - Asynchronous dashed queue edges damp it to `DEGRADED` (buffering absorbs the spike).
+  - A node labelled `circuit-breaker` / `熔断` becomes `isolated` and stops the fault reaching the downstream nodes it protects.
+- **Sequence mode (1):** `sequence`. Clicking a synchronous call arrow cycles normal, timeout, error. An error blocks
+  later messages that depend on the return value and activates `alt` / `else` fallback branches; a timeout only
+  raises the latency of the chain.
+- **None (23):** every other type is static structure, schedule or quantitative, with no Chaos Sim.
 
 ## Layout problems
 
