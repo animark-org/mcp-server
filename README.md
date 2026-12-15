@@ -2,7 +2,7 @@
 
 **English** · [简体中文](README.zh-CN.md)
 
-`@animark-org/mcp` (v2.1.0) is an open-source, unobfuscated stdio ↔ HTTPS bridge. It connects Claude Code, Cursor, Windsurf, Cline and other MCP clients to [AniMark](https://www.animark.org), so your assistant can draw, validate, lint, render and save diagrams (40 types).
+`@animark-org/mcp` (v2.2.0) is an open-source, unobfuscated stdio ↔ HTTPS bridge. It connects Claude Code, Cursor, Windsurf, Cline and other MCP clients to [AniMark](https://www.animark.org), so your assistant can draw, validate, lint, render and save diagrams (40 types).
 
 This repository is the whole client. Parsing, layout and rendering run on the AniMark service and are not part of this repository.
 
@@ -13,7 +13,7 @@ This repository is the whole client. Parsing, layout and rendering run on the An
 Requires Node.js 20 or newer. In your project directory:
 
 ```bash
-npx @animark-org/mcp@2.1.0 init
+npx @animark-org/mcp@2.2.0 init
 ```
 
 This adds an `animark` entry to `./.mcp.json` (Claude Code) and `./.cursor/mcp.json` (Cursor), keeping what is already there and backing up each file it changes.
@@ -32,7 +32,7 @@ Or configure by hand:
   "mcpServers": {
     "animark": {
       "command": "npx",
-      "args": ["-y", "@animark-org/mcp@2.1.0"]
+      "args": ["-y", "@animark-org/mcp@2.2.0"]
     }
   }
 }
@@ -96,7 +96,7 @@ The 1.x names `ANIMARK_API_BASE_URL` and `ANIMARK_API_TOKEN` still work.
 - **No environment collection.** Only the variables above are read. The API key is the only one sent, as the `Authorization` header.
 - **No telemetry, no child processes, no obfuscation.**
 - **Limited writes:** the `.svg` you request with `outputPath`, and the client configuration files when you run `init`.
-- **Pinnable:** `@animark-org/mcp@2.1.0`, with transitive dependencies locked by `npm-shrinkwrap.json`.
+- **Pinnable:** `@animark-org/mcp@2.2.0`, with transitive dependencies locked by `npm-shrinkwrap.json`.
 
 **What does leave your machine:** the arguments of each tool call, including the diagram text. An assistant that has read your code may put service, table or host names into that text. Read [docs/enterprise-security.md](docs/enterprise-security.md) before using it on confidential systems.
 

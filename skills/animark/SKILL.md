@@ -31,7 +31,7 @@ The AniMark MCP server provides these tools. Clients may prefix the names (for e
 A client connected straight to the hosted endpoint may also list `sync_from_codebase` (required: `manifest`);
 use it only if it is in your tool list.
 
-If the tools are missing, tell the user to run `npx @animark-org/mcp@2.1.0 init` and restart the client.
+If the tools are missing, tell the user to run `npx @animark-org/mcp@2.2.0 init` and restart the client.
 You may still draft DSL, but say clearly that it has not been validated.
 
 ## Privacy rules (apply to every step)

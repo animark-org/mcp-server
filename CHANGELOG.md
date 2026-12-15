@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 2.2.0
 
 ### Changed
 - Documented the low-saturation editorial palette: token form, semantic red / green / orange roles, no hex.
