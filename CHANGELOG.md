@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+- `sync-catalog` now reads animark-web's `src/diagrams/diagrams-manifest.json` (built from the real plugin declarations) instead of scanning source files. The generated lists are alphabetical.
+
 ## 2.2.2 - 2026-12-16
 
 ### Added
