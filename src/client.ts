@@ -55,9 +55,14 @@ export function toolResult(data: Record<string, unknown>, isError = false): Call
   return { content: [{ type: "text", text: JSON.stringify(data, null, 2) }], structuredContent: data, ...(isError ? { isError } : {}) };
 }
 
+/** Removes API tokens from text that is shown to the client. */
+export function redact(text: string): string {
+  return text.replace(/\bamk_[A-Za-z0-9_-]+/g, "amk_***").replace(/\b(Bearer)\s+[A-Za-z0-9._~+/=-]+/gi, "$1 ***");
+}
+
 export function errorResult(e: unknown): CallToolResult {
   const code = e instanceof BridgeError ? e.code : "INTERNAL";
-  return toolResult({ error: { code, message: e instanceof Error ? e.message : String(e) } }, true);
+  return toolResult({ error: { code, message: redact(e instanceof Error ? e.message : String(e)) } }, true);
 }
 
 export class BridgeClient {
@@ -144,7 +149,9 @@ export class BridgeClient {
         signal: AbortSignal.timeout(TIMEOUT_MS),
       });
     } catch (e) {
-      throw new BridgeError("NETWORK_ERROR", `Cannot reach ${this.config.apiUrl}: ${e instanceof Error ? e.message : String(e)}`);
+      const timedOut = e instanceof Error && (e.name === "TimeoutError" || e.name === "AbortError");
+      const why = timedOut ? `no response within ${TIMEOUT_MS / 1000}s` : e instanceof Error ? e.message : String(e);
+      throw new BridgeError("NETWORK_ERROR", `Cannot reach ${this.config.apiUrl}: ${why}`);
     }
   }
 }
@@ -178,10 +185,20 @@ function httpError(status: number, body: unknown): BridgeError {
   const hint =
     status === 401
       ? " (check that ANIMARK_API_KEY is valid, not revoked and not expired)"
-      : status === 404 || status === 405
-        ? " (this endpoint is not available on the server)"
-        : "";
-  return new BridgeError(code, message + hint, data.errors);
+      : status === 402
+        ? " (credits or plan limit reached: tell the user to upgrade or add credits at https://www.animark.org/pricing; do not retry)"
+        : status === 403
+          ? " (not allowed on the current plan or workspace: explain this to the user; do not retry)"
+          : status === 429
+            ? " (rate limited: wait a little, then retry once)"
+            : status === 404 || status === 405
+              ? " (this endpoint is not available on the server)"
+              : "";
+  const upgrade =
+    (code === "FREE_PROJECT_LIMIT_REACHED" || code === "TEAM_SUBSCRIPTION_REQUIRED") && status !== 402
+      ? " (plan limit: tell the user to upgrade at https://www.animark.org/pricing; do not retry)"
+      : "";
+  return new BridgeError(code, message + hint + upgrade, data.errors);
 }
 
 /** Restricts outputPath to a .svg file inside rootDir, including after symlinks are resolved. Creates nothing. */

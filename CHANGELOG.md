@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased
+
+### Added
+- `validate_dsl` adds a `PIN_UNSUPPORTED_TYPE` warning when `@pin` is used in one of the 24 types that ignore it.
+- Error messages for HTTP 402 / 403 / 429 and plan-limit codes now tell the agent to upgrade or not retry.
+- Tests for the 40-type catalog, `@pin` (16 / 24), Chaos Sim (17 / 23), error mapping, token redaction and clean stdout.
+
+### Changed
+- Timeouts report "no response within 60s"; API tokens (`amk_...`, `Bearer ...`) are redacted from error output.
+- npm package no longer ships `src/`; `homepage` is https://www.animark.org.
+
 ## 2.2.0
 
 ### Changed

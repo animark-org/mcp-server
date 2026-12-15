@@ -9,7 +9,6 @@
   "files": [
     "bin/",
     "dist/",
-    "src/",
     "docs/",
     "skills/",
     "README.zh-CN.md",
@@ -22,7 +21,7 @@
   "scripts": {
     "typecheck": "tsc --noEmit",
     "build": "tsc",
-    "test": "node --test test/client.test.mjs test/init.test.mjs test/stdio-smoke.test.mjs",
+    "test": "node --test test/client.test.mjs test/init.test.mjs test/stdio-smoke.test.mjs test/catalog.test.mjs",
     "prepack": "npm run build"
   },
   "license": "ISC",
@@ -30,7 +29,7 @@
     "type": "git",
     "url": "git+https://github.com/animark-org/mcp-server.git"
   },
-  "homepage": "https://github.com/animark-org/mcp-server",
+  "homepage": "https://www.animark.org",
   "bugs": {
     "url": "https://github.com/animark-org/mcp-server/issues"
   },
