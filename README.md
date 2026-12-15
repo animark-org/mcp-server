@@ -53,6 +53,32 @@ Step-by-step guides: [Claude Code](docs/claude-code.md) · [Cursor](docs/cursor.
 
 The server also offers the prompt `diagramming_guidelines`: which diagram type to pick, DSL constraints and the validate-then-render workflow ([source](src/rules.ts)).
 
+## Agent Skill (`skills/animark`)
+
+The repository includes an [Agent Skill](skills/animark/SKILL.md) that teaches a coding agent the whole workflow: read the real sources, pick one of the 40 diagram types, validate and fix until clean, and save an `.animark` file. It uses the tools above, so configure the MCP server first ([Quick start](#quick-start)).
+
+**Skills CLI**
+
+```bash
+npx skills add animark-org/mcp-server
+```
+
+**Claude Code** (copy from a clone of this repository)
+
+```bash
+# one project (run from the project root)
+mkdir -p .claude/skills && cp -R /path/to/mcp-server/skills/animark .claude/skills/
+
+# or every project
+mkdir -p ~/.claude/skills && cp -R /path/to/mcp-server/skills/animark ~/.claude/skills/
+```
+
+**Cursor**
+
+```bash
+mkdir -p .cursor/skills && cp -R /path/to/mcp-server/skills/animark .cursor/skills/
+```
+
 ## Configuration
 
 | Variable | Default | Purpose |
@@ -97,6 +123,7 @@ Then configure your client with `"command": "node", "args": ["/absolute/path/to/
 | [src/init.ts](src/init.ts) | The `init` command |
 | [src/tools.ts](src/tools.ts) | Tool definitions |
 | [src/rules.ts](src/rules.ts) | Instructions and prompt text |
+| [skills/animark/](skills/animark/SKILL.md) | Agent Skill: workflow and diagram selection guide |
 
 [Wire protocol](docs/protocol.md)
 

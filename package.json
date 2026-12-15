@@ -11,6 +11,7 @@
     "dist/",
     "src/",
     "docs/",
+    "skills/",
     "README.zh-CN.md",
     "CHANGELOG.md",
     "SECURITY.md"
