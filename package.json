@@ -22,7 +22,9 @@
     "typecheck": "tsc --noEmit",
     "build": "tsc",
     "test": "node --test test/client.test.mjs test/init.test.mjs test/stdio-smoke.test.mjs test/catalog.test.mjs",
-    "prepack": "npm run build"
+    "prepack": "npm run build",
+    "sync-catalog": "node scripts/sync-catalog.mjs --write",
+    "check-catalog": "node scripts/sync-catalog.mjs --check"
   },
   "license": "ISC",
   "repository": {

@@ -1,21 +1,10 @@
-/** Static facts about the 40 diagram types, kept in step with animark-web IPlugin declarations (pinMode / chaosMode). */
+/** Facts about the 40 diagram types. The lists come from catalog.generated.ts (npm run sync-catalog). */
 
-export const PIN_CURVED = ["c4", "contextmap", "eventstorming", "dependency", "tree"] as const;
-export const PIN_ORTHOGONAL = ["flowchart", "architecture", "class", "er", "blastradius", "state", "deployment", "block", "ibd", "package", "org"] as const;
+import { CHAOS_GRAPH, CHAOS_SEQUENCE, DIAGRAM_TYPES as GENERATED_TYPES, PIN_CURVED, PIN_ORTHOGONAL } from "./catalog.generated.js";
+
+export { CHAOS_GRAPH, CHAOS_SEQUENCE, PIN_CURVED, PIN_ORTHOGONAL };
+export const DIAGRAM_TYPES: readonly string[] = GENERATED_TYPES;
 export const PIN_TYPES: readonly string[] = [...PIN_CURVED, ...PIN_ORTHOGONAL];
-
-export const CHAOS_GRAPH = [
-  "architecture", "c4", "flowchart", "blastradius", "deployment", "component", "dependency", "block", "ibd",
-  "tracing", "lineage", "pipeline", "consensus", "eventstorming", "state", "swimlane",
-] as const;
-export const CHAOS_SEQUENCE = ["sequence"] as const;
-
-export const DIAGRAM_TYPES: readonly string[] = [
-  "tracing", "blastradius", "lineage", "architecture", "c4", "chord", "wardley", "consensus", "sequence", "flowchart",
-  "state", "pipeline", "journey", "decision", "swimlane", "kanban", "dependency", "class", "er", "deployment",
-  "component", "usecase", "package", "mindmap", "wbs", "org", "tree", "fishbone", "gantt", "requirement",
-  "block", "ibd", "parametric", "contextmap", "eventstorming", "capabilitymap", "gitgraph", "timeline", "sankey", "quadrant",
-];
 
 export interface LocalWarning {
   code: string;

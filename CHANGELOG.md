@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+### Added
+- `npm run sync-catalog` / `npm run check-catalog`: generate `src/catalog.generated.ts` (40 types, `@pin`, Chaos Sim) from the animark-web plugin declarations. Read-only; set `ANIMARK_WEB_DIR` if the repository is not at `../animark-web`.
+
 ## 2.2.1 - 2026-12-16
 
 ### Added

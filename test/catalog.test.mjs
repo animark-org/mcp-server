@@ -2,7 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { CHAOS_GRAPH, CHAOS_SEQUENCE, DIAGRAM_TYPES, PIN_CURVED, PIN_ORTHOGONAL, PIN_TYPES, localWarnings } from "../dist/catalog.js";
 import { BridgeClient, DEFAULT_API_URL, errorResult, redact } from "../dist/client.js";
@@ -106,4 +106,9 @@ test("package metadata and skill links", () => {
   assert.match(skill, /^---\nname: animark\ndescription:/);
   assert.ok(skill.includes("references/diagram-selection.md"));
   assert.ok(read("../skills/animark/references/diagram-selection.md").length > 0);
+});
+
+test("catalog.generated.ts matches animark-web when that repo is next to this one", { skip: !existsSync(new URL("../../animark-web/src/diagrams/registry.ts", import.meta.url)) && "animark-web not found" }, () => {
+  const r = spawnSync(process.execPath, [fileURLToPath(new URL("../scripts/sync-catalog.mjs", import.meta.url)), "--check"], { encoding: "utf8" });
+  assert.equal(r.status, 0, r.stderr);
 });
