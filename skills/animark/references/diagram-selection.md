@@ -142,6 +142,24 @@ propagation is meaningful, and do not promise it for any other type.
   raises the latency of the chain.
 - **None (23):** every other type is static structure, schedule or quantitative, with no Chaos Sim.
 
+## Colors
+
+The default theme is low-saturation and editorial: containers are neutral light grey, edges thin. Leave colors
+unset unless the color carries meaning.
+
+- Override with palette tokens in property blocks, for example `{ fill: red100, stroke: red500 }`. Do not write hex.
+- Token form is `<hue><step>`: hues `cream`, `blue`, `green`, `orange`, `red`; steps `100` to `900` in hundreds.
+  Anything else (such as `cream50`) is invalid and renders black.
+
+| Meaning | Tokens |
+|---|---|
+| Failure, outage (danger) | `red100` fill, `red500` stroke, `red700` text |
+| Healthy (success) | `green500` stroke, `green700` text |
+| Degraded (warning) | `orange500` |
+| Neutral, information | `cream` or `blue500` |
+
+Text color is chosen automatically for contrast; do not set it to compensate for a fill.
+
 ## Layout problems
 
 | Symptom | What to try |

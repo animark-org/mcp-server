@@ -3,6 +3,7 @@
 ## Unreleased
 
 ### Changed
+- Documented the low-saturation editorial palette: token form, semantic red / green / orange roles, no hex.
 - `@pin` guidance now lists all 16 supported types with their default curved or orthogonal routing, and the 24 unsupported ones.
 - Documented Chaos Sim for 17 types (16 graph, 1 sequence) in the guidelines prompt, skill and selection reference.
 
