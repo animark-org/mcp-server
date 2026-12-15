@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 2.2.1 - 2026-12-16
 
 ### Added
 - `validate_dsl` adds a `PIN_UNSUPPORTED_TYPE` warning when `@pin` is used in one of the 24 types that ignore it.
