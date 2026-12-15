@@ -61,7 +61,7 @@ Call \`list_diagram_types\` when unsure; it returns a minimal valid skeleton for
 ### 2. DSL v3.2 hard constraints
 
 - Highlight the node the story is about with \`current: true\`, and the bottleneck / failing / critical-path element with \`critical: true\`.
-  **Never** emit the deprecated \`isActive\` or \`isCrit\`.
+  Not every type accepts them: \`architecture\` rejects both. **Never** emit the deprecated \`isActive\` or \`isCrit\`.
 - Circuit-breaker / severed links use the \`-x\` operator (e.g. \`breaker -x member_center: [short-circuit] { severed: true }\`).
 - Property dictionaries are concise and unquoted: \`{ status: error, tag: Timeout 504, particles: true }\`. No JSON quotes, no trailing commas.
 - Read the real source files first; every node / span / service name must come from the code, never invented.

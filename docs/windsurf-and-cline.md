@@ -1,6 +1,6 @@
 # Windsurf and Cline
 
-Requires Node.js 20 or newer. (2.0.0 not on npm yet? See "Run from source" in the [README](../README.md).)
+Requires Node.js 20 or newer.
 
 `init` does not configure these two clients. Both use the same server entry:
 
@@ -9,7 +9,7 @@ Requires Node.js 20 or newer. (2.0.0 not on npm yet? See "Run from source" in th
   "mcpServers": {
     "animark": {
       "command": "npx",
-      "args": ["-y", "@animark-org/mcp@2.0.0"]
+      "args": ["-y", "@animark-org/mcp@2.1.0"]
     }
   }
 }

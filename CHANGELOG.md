@@ -1,6 +1,16 @@
 # Changelog
 
-## 2.0.0 (unreleased)
+## 2.1.0
+
+### Added
+- Agent Skill in `skills/animark` (workflow and diagram selection reference), included in the npm package.
+- README instructions for installing the skill with the Skills CLI, in Claude Code and in Cursor.
+
+### Fixed
+- The `diagramming_guidelines` prompt no longer presents `current: true` / `critical: true` as valid for every type: `architecture` rejects both.
+- Removed the outdated notes saying the package is not on npm.
+
+## 2.0.0
 
 Rebuilt as a pure open-source protocol bridge. First release built from this repository.
 
