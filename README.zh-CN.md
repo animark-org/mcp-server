@@ -2,7 +2,7 @@
 
 [English](README.md) · **简体中文**
 
-`@animark-org/mcp`（v2.2.1）是开源、零混淆的轻量级 stdio ↔ HTTPS 协议桥接器，把 Claude Code、Cursor、Windsurf、Cline 等 MCP 客户端接入 [AniMark](https://www.animark.org)，让 AI 助手可以绘制、校验、审计、渲染并保存图表（40 种类型）。
+`@animark-org/mcp`（v2.2.2）是开源、零混淆的轻量级 stdio ↔ HTTPS 协议桥接器，把 Claude Code、Cursor、Windsurf、Cline 等 MCP 客户端接入 [AniMark](https://www.animark.org)，让 AI 助手可以绘制、校验、审计、渲染并保存图表（40 种类型）。
 
 本仓库即完整的客户端。解析、布局与渲染在 AniMark 服务端完成，不在本仓库内。
 
@@ -13,7 +13,7 @@
 需要 Node.js 20 或更高版本。在项目目录执行：
 
 ```bash
-npx @animark-org/mcp@2.2.1 init
+npx @animark-org/mcp@2.2.2 init
 ```
 
 该命令在 `./.mcp.json`（Claude Code）与 `./.cursor/mcp.json`（Cursor）中写入 `animark` 条目，保留原有内容，并为改动过的文件生成备份。
@@ -32,7 +32,7 @@ npx @animark-org/mcp@2.2.1 init
   "mcpServers": {
     "animark": {
       "command": "npx",
-      "args": ["-y", "@animark-org/mcp@2.2.1"]
+      "args": ["-y", "@animark-org/mcp@2.2.2"]
     }
   }
 }
@@ -96,7 +96,7 @@ mkdir -p .cursor/skills && cp -R /path/to/mcp-server/skills/animark .cursor/skil
 - **不采集环境变量：** 仅读取上表中的变量；其中只有 API Key 会随 `Authorization` 请求头发送。
 - **无遥测、无子进程、无混淆。**
 - **写入范围有限：** 你通过 `outputPath` 指定的 `.svg`，以及执行 `init` 时的客户端配置文件。
-- **可固定版本：** `@animark-org/mcp@2.2.1`，传递依赖由 `npm-shrinkwrap.json` 锁定。
+- **可固定版本：** `@animark-org/mcp@2.2.2`，传递依赖由 `npm-shrinkwrap.json` 锁定。
 
 **哪些内容会离开本机：** 每次工具调用的参数，包括图表文本。读过代码的 AI 助手可能把服务名、表名或主机名写进图表。用于涉密系统前请阅读 [docs/enterprise-security.md](docs/enterprise-security.md)。
 
