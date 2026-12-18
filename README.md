@@ -47,7 +47,7 @@ Step-by-step guides: [Claude Code](docs/claude-code.md) · [Cursor](docs/cursor.
 | `list_diagram_types` | All diagram types with a minimal example each | No |
 | `validate_dsl` | Parse DSL; errors by line | No |
 | `lint_architecture` | Architecture anti-pattern checks | No |
-| `render_diagram` | SVG, PNG preview when available, and a Studio link | No |
+| `render_diagram` | Static SVG, PNG preview when available, and a Studio link; optional `theme` (`paper` / `paper-dark` / `light` / `dark`) and `colorMode` (`semantic` / `literal`) | No |
 | `sync_to_cloud` | Save a diagram to your workspace | Yes |
 | `list_workspaces` | List workspaces you can write to | Yes |
 

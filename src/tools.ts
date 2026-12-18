@@ -70,14 +70,18 @@ export function registerTools(server: McpServer, client: BridgeClient): void {
     {
       title: "Render to SVG",
       description:
-        "Validates the DSL and renders it to a complete SVG on the Animark service. Optionally writes the SVG to a local file via outputPath (must end in .svg and stay inside the output root). Returns { valid, diagramType, width, height, theme, svg, dsl, studioUrl, savedPath? } plus, when available, a PNG image content block for an inline chat preview. Share studioUrl with the user as a clickable link to view the animated particle flow in Studio.",
+        "Validates the DSL and renders it to a complete static SVG on the Animark service (same Paper styling as Studio export: status rings, danger edges, edge-label chips; no particles or flow animation). Optionally writes the SVG to a local file via outputPath (must end in .svg and stay inside the output root). Returns { valid, diagramType, width, height, theme, svg, dsl, studioUrl, savedPath? } plus, when available, a PNG image content block for an inline chat preview. Share studioUrl with the user as a clickable link to view the animated particle flow in Studio.",
       inputSchema: {
         dsl,
         outputPath: z.string().min(1).max(500).optional().describe("Optional: .svg path relative to the output root, e.g. docs/flow.svg"),
         theme: z
-          .enum(["light", "dark"])
+          .enum(["paper", "paper-dark", "light", "dark"])
           .optional()
-          .describe("Optional: platform theme (default light); an explicit `theme dark|light` in the DSL takes precedence"),
+          .describe("Optional: diagram theme. `paper` (default, = `light`) is the warm-paper light theme, `paper-dark` (= `dark`) the warm-black dark one. An explicit `theme dark|light` line in the DSL takes precedence"),
+        colorMode: z
+          .enum(["semantic", "literal"])
+          .optional()
+          .describe("Optional: `semantic` (default) remaps colour names (blue, red, …) onto the Paper palette; `literal` keeps the DSL colours as written"),
       },
       annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: true },
     },

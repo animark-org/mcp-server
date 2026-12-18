@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+### Added
+- `render_diagram` accepts `theme: paper | paper-dark | light | dark` and `colorMode: semantic | literal`, forwarded to the service (needs animark-web batch 8e or later; older services ignore `colorMode` and reject the `paper` names, `light` / `dark` keep working)
+
 ### Changed
 - `sync-catalog` now reads animark-web's `src/diagrams/diagrams-manifest.json` (built from the real plugin declarations) instead of scanning source files. The generated lists are alphabetical.
 
