@@ -39,7 +39,7 @@ The AI client decides what to put in a tool call. The bridge forwards it.
 
 ## Pinning and supply chain
 
-- Pin the version: `npx @animark-org/mcp@2.2.2`. Do not use a bare package name or `@latest` in managed configurations. `init` writes the pinned version.
+- Pin the version: `npx @animark-org/mcp@2.3.0`. Do not use a bare package name or `@latest` in managed configurations. `init` writes the pinned version.
 - The published package carries `npm-shrinkwrap.json`, so transitive dependencies resolve to the locked versions.
 - Direct dependencies: `@modelcontextprotocol/sdk` (protocol) and `zod` (tool schemas). The SDK installs further packages, including HTTP server libraries that this bridge does not import.
 - To vendor it instead, mirror the package in your registry or build from a tagged commit with `npm ci`.

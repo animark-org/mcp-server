@@ -78,6 +78,10 @@ export function registerTools(server: McpServer, client: BridgeClient): void {
           .enum(["paper", "paper-dark", "light", "dark"])
           .optional()
           .describe("Optional: diagram theme. `paper` (default, = `light`) is the warm-paper light theme, `paper-dark` (= `dark`) the warm-black dark one. An explicit `theme dark|light` line in the DSL takes precedence"),
+        locale: z
+          .enum(["en", "zh-CN"])
+          .optional()
+          .describe("Optional: language of the text the diagram draws by itself (legends, counts, card labels): `en` (default) or `zh-CN`. Text from the DSL is never translated"),
         colorMode: z
           .enum(["semantic", "literal"])
           .optional()

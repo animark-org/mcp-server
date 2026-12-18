@@ -1,9 +1,11 @@
 # Changelog
 
-## Unreleased
+## 2.3.0 - 2026-12-18
+
+Requires an animark-web server from batch 8e or later (the Animark service, or a runner built from it): older services ignore `colorMode` and `locale` and reject the `paper` / `paper-dark` theme names. `light` / `dark` keep working everywhere.
 
 ### Added
-- `render_diagram` accepts `theme: paper | paper-dark | light | dark` and `colorMode: semantic | literal`, forwarded to the service (needs animark-web batch 8e or later; older services ignore `colorMode` and reject the `paper` names, `light` / `dark` keep working)
+- `render_diagram` accepts `theme: paper | paper-dark | light | dark`, `colorMode: semantic | literal` and `locale: en | zh-CN` (default `en`), forwarded to the service
 
 ### Changed
 - `sync-catalog` now reads animark-web's `src/diagrams/diagrams-manifest.json` (built from the real plugin declarations) instead of scanning source files. The generated lists are alphabetical.

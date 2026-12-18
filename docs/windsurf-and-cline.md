@@ -9,7 +9,7 @@ Requires Node.js 20 or newer.
   "mcpServers": {
     "animark": {
       "command": "npx",
-      "args": ["-y", "@animark-org/mcp@2.2.2"]
+      "args": ["-y", "@animark-org/mcp@2.3.0"]
     }
   }
 }
