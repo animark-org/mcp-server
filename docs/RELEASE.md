@@ -6,12 +6,9 @@ Flow: tag pushed → job `verify` (tag matches `package.json`, typecheck, tests,
 
 ## What the publish job checks
 
-`setup-node` is configured as in npm's trusted-publishing example: `node-version: 24`, `registry-url: 'https://registry.npmjs.org'`, `package-manager-cache: false`. `registry-url` makes it write an `.npmrc` and export the placeholder `NODE_AUTH_TOKEN=XXXXX-XXXXX-XXXXX-XXXXX`; the real credential still comes from the OIDC exchange at publish time (`id-token: write`). Two steps guard this:
+The publish job uses Node 24 (22.14 or newer is required) and npm 11.5.1 or newer, and both are checked in the job. `setup-node` is given `registry-url: 'https://registry.npmjs.org'` (npm needs it for the OIDC exchange) and `package-manager-cache: false`. `setup-node` then exports a placeholder `NODE_AUTH_TOKEN`; that is allowed. The job fails if a real `NODE_AUTH_TOKEN` or `NPM_TOKEN` is present, or if the workflow references the `NPM_TOKEN` secret. The job needs `id-token: write` (OIDC) and `contents: write` (the GitHub Release step).
 
-- Node must be 22.14 or newer and npm 11.5.1 or newer.
-- No real token: the job fails if `NPM_TOKEN` is set, if `NODE_AUTH_TOKEN` holds anything but the placeholder, or if a workflow file references the `NPM_TOKEN` secret or sets `NODE_AUTH_TOKEN` from a secret.
-
-`package.json` `repository.url` must be exactly `git+https://github.com/animark-org/mcp-server.git` (same case as the GitHub repository): npm checks it against the provenance when publishing.
+`package.json` `repository.url` must be `git+https://github.com/animark-org/mcp-server.git` (same case as the repository) or provenance and trusted publishing are rejected.
 
 ## One-time setup
 
@@ -26,6 +23,8 @@ Package `@animark-org/mcp` → **Settings** → **Trusted Publisher** → **GitH
 | Workflow filename | `release.yml` (file name only, with the extension, no path) |
 | Environment name | `release` |
 
+In the same form, tick **npm publish** as the permitted action (a Trusted Publisher without it cannot publish).
+
 Save. The values are case-sensitive and must match the repository exactly. Entering the environment name makes npm accept tokens from that environment only.
 
 Then, under the package's **Publishing access**, choose "Require two-factor authentication and disallow tokens" so old tokens cannot publish either. After the first successful trusted release, delete any `NPM_TOKEN` repository secret and revoke that token on npmjs.com.
@@ -35,7 +34,7 @@ Then, under the package's **Publishing access**, choose "Require two-factor auth
 Repository → **Settings** → **Environments** → **New environment** → name `release` (exactly).
 
 1. **Required reviewers**: tick it and add yourself (and anyone else who may approve a release). If "Prevent self-review" is on and you are the only reviewer, nobody can approve: leave it off, or add a second reviewer.
-2. **Deployment branches and tags**: choose "Selected branches and tags" → **Add deployment branch or tag rule** → type **Tag**, pattern `v*`.
+2. **Deployment branches and tags**: choose "Selected branches and tags" → **Add deployment branch or tag rule** → type **Tag** (not Branch), pattern `v*`. If the rule does not allow the tag, the publish job fails before any step starts, with the annotation "Tag \"v2.4.0\" is not allowed to deploy to release due to environment protection rules".
 3. Do not add secrets to this environment. Publishing needs none.
 
 ## Releasing 2.4.0
