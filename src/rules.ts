@@ -1,14 +1,14 @@
 /** Text given to the AI client: short instructions on initialize, the full guidelines as an MCP prompt. */
 
-export const INSTRUCTIONS = `AniMark draws animated diagrams from a text DSL (40 types). The first line of the DSL is the diagram type.
+export const INSTRUCTIONS = `Animark draws animated diagrams from a text DSL (40 types). The first line of the DSL is the diagram type.
 Pick the most specific type rather than defaulting to flowchart; list_diagram_types gives a skeleton for each.
 Workflow: validate_dsl until valid, then render_diagram, then share the DSL and studioUrl with the user.
-Diagram text is sent to the AniMark service for processing: do not put secrets, credentials or personal data in it.`;
+Diagram text is sent to the Animark service for processing: do not put secrets, credentials or personal data in it.`;
 
-export const GUIDELINES = `## AniMark Diagramming Guidelines
+export const GUIDELINES = `## Animark Diagramming Guidelines
 
 Use the **animark** MCP server whenever the user asks to draw, visualise, explain or review architecture,
-call chains, data flow, failure impact, dependencies or any process. AniMark renders 40 diagram types as
+call chains, data flow, failure impact, dependencies or any process. Animark renders 40 diagram types as
 animated, themeable diagrams. **Do not default to a basic \`flowchart\`** — pick the most specific type below.
 
 ### 1. Scenario routing (first line of the DSL is the diagram type)
@@ -68,7 +68,7 @@ Call \`list_diagram_types\` when unsure; it returns a minimal valid skeleton for
 - Property dictionaries are concise and unquoted: \`{ status: error, tag: Timeout 504, particles: true }\`. No JSON quotes, no trailing commas.
 - Colors: prefer the default theme (it is low-saturation editorial: neutral light-grey containers). Only override with palette tokens \`<hue><step>\` in property blocks, never hex: hues \`cream\` \`blue\` \`green\` \`orange\` \`red\`, steps 100–900 in hundreds (\`cream50\` is invalid and renders black). Semantic roles: danger \`red100\` fill / \`red500\` stroke / \`red700\` text; healthy \`green500\` / \`green700\`; degraded \`orange500\`; info \`blue500\`.
 - Read the real source files first; every node / span / service name must come from the code, never invented.
-- Never put secrets, credentials or personal data in the DSL: it is sent to the AniMark service.
+- Never put secrets, credentials or personal data in the DSL: it is sent to the Animark service.
 - Keep a diagram focused (about 5–15 nodes). Split into several diagrams rather than one unreadable one.
 
 ### 3. Workflow (always close the loop)

@@ -3,21 +3,11 @@ import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { z } from "zod";
 import { localWarnings } from "./catalog.js";
-import { errorResult, type BridgeClient } from "./client.js";
+import { addWarnings, errorResult, type BridgeClient } from "./client.js";
 
 const dsl = z.string().min(1).max(100_000).describe("Full Animark DSL text (the first line is the diagram type, e.g. `flowchart`)");
 
 const guard = (run: () => Promise<CallToolResult>): Promise<CallToolResult> => run().catch(errorResult);
-
-/** Adds client-side advisories (such as @pin in an unsupported type) to a validate_dsl result. */
-function withLocalWarnings(result: CallToolResult, dslText: string): CallToolResult {
-  const extra = localWarnings(dslText);
-  const data = result.structuredContent as Record<string, unknown> | undefined;
-  if (extra.length === 0 || result.isError || !data) return result;
-  const warnings = [...(Array.isArray(data.warnings) ? data.warnings : []), ...extra];
-  const merged = { ...data, warnings };
-  return { ...result, structuredContent: merged, content: [{ type: "text", text: JSON.stringify(merged, null, 2) }, ...result.content.filter((c) => c.type !== "text")] };
-}
 
 export function registerTools(server: McpServer, client: BridgeClient): void {
   server.registerTool(
@@ -38,10 +28,16 @@ export function registerTools(server: McpServer, client: BridgeClient): void {
       title: "Validate DSL",
       description:
         "Checks DSL with the real Animark parser and IR validator on the Animark service. Returns { valid, diagramType, errors[{line,column,code,message}] }. If invalid, fix the reported errors and validate again.",
-      inputSchema: { dsl },
+      inputSchema: {
+        dsl,
+        style: z
+          .boolean()
+          .optional()
+          .describe("Optional: also return style warnings, such as literal colors, too many accent colors or font sizes that are too small. Ignored (with a STYLE_UNSUPPORTED_BY_SERVER warning) by servers that do not support it"),
+      },
       annotations: { readOnlyHint: true, openWorldHint: true },
     },
-    (args) => guard(async () => withLocalWarnings(await client.forward("validate_dsl", args), args.dsl)),
+    (args) => guard(async () => addWarnings(await client.validate(args), localWarnings(args.dsl))),
   );
 
   server.registerTool(

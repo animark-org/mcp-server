@@ -1,10 +1,10 @@
-# AniMark MCP Server
+# Animark MCP Server
 
 [English](README.md) · **简体中文**
 
-`@animark-org/mcp`（v2.3.0）是开源、零混淆的轻量级 stdio ↔ HTTPS 协议桥接器，把 Claude Code、Cursor、Windsurf、Cline 等 MCP 客户端接入 [AniMark](https://www.animark.org)，让 AI 助手可以绘制、校验、审计、渲染并保存图表（40 种类型）。
+`@animark-org/mcp`（v2.4.0）是开源、零混淆的轻量级 stdio ↔ HTTPS 协议桥接器，把 Claude Code、Cursor、Windsurf、Cline 等 MCP 客户端接入 [Animark](https://www.animark.org)，让 AI 助手可以绘制、校验、审计、渲染并保存图表（40 种类型）。
 
-本仓库即完整的客户端。解析、布局与渲染在 AniMark 服务端完成，不在本仓库内。
+本仓库即完整的客户端。解析、布局与渲染在 Animark 服务端完成，不在本仓库内。
 
 > **发布状态：** 本桥接器所依赖的托管端点 `/api/mcp` 尚未上线。
 
@@ -13,7 +13,7 @@
 需要 Node.js 20 或更高版本。在项目目录执行：
 
 ```bash
-npx @animark-org/mcp@2.3.0 init
+npx @animark-org/mcp@2.4.0 init
 ```
 
 该命令在 `./.mcp.json`（Claude Code）与 `./.cursor/mcp.json`（Cursor）中写入 `animark` 条目，保留原有内容，并为改动过的文件生成备份。
@@ -32,7 +32,7 @@ npx @animark-org/mcp@2.3.0 init
   "mcpServers": {
     "animark": {
       "command": "npx",
-      "args": ["-y", "@animark-org/mcp@2.3.0"]
+      "args": ["-y", "@animark-org/mcp@2.4.0"]
     }
   }
 }
@@ -45,7 +45,7 @@ npx @animark-org/mcp@2.3.0 init
 | 工具 | 用途 | 需要 API Key |
 |---|---|---|
 | `list_diagram_types` | 全部图表类型及最小示例 | 否 |
-| `validate_dsl` | 解析 DSL，按行报错 | 否 |
+| `validate_dsl` | 解析 DSL，按行报错；可选 `style` 样式告警 | 否 |
 | `lint_architecture` | 架构反模式检查 | 否 |
 | `render_diagram` | SVG、PNG 预览（如可用）与 Studio 链接 | 否 |
 | `sync_to_cloud` | 保存图表到工作区 | 是 |
@@ -84,7 +84,7 @@ mkdir -p .cursor/skills && cp -R /path/to/mcp-server/skills/animark .cursor/skil
 | 变量 | 默认值 | 用途 |
 |---|---|---|
 | `ANIMARK_API_URL` | `https://www.animark.org/api/mcp` | 端点（自托管或网关，仅支持 HTTPS） |
-| `ANIMARK_API_KEY` | 无 | API 令牌（**设置 → API Tokens**），拥有账号写权限，切勿提交到仓库 |
+| `ANIMARK_API_KEY` | 无 | API 令牌（头像菜单 → **API 令牌**，或 https://www.animark.org/settings/tokens），拥有账号写权限，切勿提交到仓库 |
 | `ANIMARK_MCP_OUTPUT_DIR` | 工作目录 | `outputPath` 的根目录 |
 
 1.x 的 `ANIMARK_API_BASE_URL` 与 `ANIMARK_API_TOKEN` 仍然有效。
@@ -96,7 +96,7 @@ mkdir -p .cursor/skills && cp -R /path/to/mcp-server/skills/animark .cursor/skil
 - **不采集环境变量：** 仅读取上表中的变量；其中只有 API Key 会随 `Authorization` 请求头发送。
 - **无遥测、无子进程、无混淆。**
 - **写入范围有限：** 你通过 `outputPath` 指定的 `.svg`，以及执行 `init` 时的客户端配置文件。
-- **可固定版本：** `@animark-org/mcp@2.3.0`，传递依赖由 `npm-shrinkwrap.json` 锁定。
+- **可固定版本：** `@animark-org/mcp@2.4.0`，传递依赖由 `npm-shrinkwrap.json` 锁定。
 
 **哪些内容会离开本机：** 每次工具调用的参数，包括图表文本。读过代码的 AI 助手可能把服务名、表名或主机名写进图表。用于涉密系统前请阅读 [docs/enterprise-security.md](docs/enterprise-security.md)。
 
@@ -122,4 +122,4 @@ npm ci && npm run build && npm test
 
 ## 许可
 
-[ISC](LICENSE)。许可范围仅限本桥接器，不包括托管的 AniMark 服务。
+[MIT](LICENSE)。许可范围仅限本桥接器，不包括托管的 Animark 服务。

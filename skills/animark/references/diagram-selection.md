@@ -103,7 +103,7 @@ payment -> ledger
 ```
 
 - A quoted target is matched as a **project title**. A quoted relative path (`"./payment.animark"`) is turned
-  into `project:<id>` only when both files are imported together with AniMark Studio's batch import.
+  into `project:<id>` only when both files are imported together with Animark Studio's batch import.
 - Public pages can follow only `share:` and `template:` targets.
 - A line that cannot be parsed is ignored and reported as `LINK_SYNTAX`.
 

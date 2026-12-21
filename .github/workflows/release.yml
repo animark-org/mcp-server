@@ -1,0 +1,58 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  # Runs before anyone is asked to approve: a bad tag or a stale catalog fails here
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - name: Tag must match package.json
+        run: test "v$(node -p "require('./package.json').version")" = "$GITHUB_REF_NAME"
+      - run: npm ci
+      - run: npm run typecheck
+      # The tests run against dist/, so build first
+      - run: npm run build
+      - run: npm test
+      - run: npm pack --dry-run
+      # Network check against the live site: only here, never in every CI run
+      - run: npm run check-catalog-live
+
+  publish:
+    needs: verify
+    runs-on: ubuntu-latest
+    # Required reviewers on this environment give the manual approval (see docs/RELEASE.md)
+    environment: release
+    permissions:
+      contents: write # GitHub Release
+      id-token: write # npm trusted publishing (OIDC) and provenance
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # No registry-url on purpose: it makes setup-node write an .npmrc that reads NODE_AUTH_TOKEN
+      # (a placeholder when unset), which can take precedence over the OIDC exchange. npm already
+      # defaults to https://registry.npmjs.org. No NPM_TOKEN secret is used.
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - name: npm must support trusted publishing (11.5.1 or newer)
+        run: |
+          v="$(npm --version)"
+          echo "npm $v"
+          printf '11.5.1\n%s\n' "$v" | sort -V -C || { echo "npm $v is too old for trusted publishing"; exit 1; }
+      - name: No npm token may be configured
+        run: test -z "${NODE_AUTH_TOKEN:-}" && test -z "${NPM_TOKEN:-}"
+      - run: npm ci
+      - run: npm publish --provenance --access public
+      # Created last, so a failed publish leaves no release behind
+      - run: gh release create "$GITHUB_REF_NAME" --verify-tag --generate-notes
+        env:
+          GH_TOKEN: ${{ github.token }}
