@@ -6,8 +6,6 @@
 
 This repository is the whole client. Parsing, layout and rendering run on the Animark service and are not part of this repository.
 
-> **Release status:** the hosted `/api/mcp` endpoint that the bridge forwards to is not live yet.
-
 ## Quick start
 
 Requires Node.js 20 or newer. In your project directory:
@@ -135,4 +133,4 @@ Then configure your client with `"command": "node", "args": ["/absolute/path/to/
 
 ## License
 
-[MIT](LICENSE). The license covers this bridge, not the hosted Animark service.
+[MIT](LICENSE). The license covers this bridge, not the hosted Animark service. The names and logos are covered by [TRADEMARKS.md](TRADEMARKS.md).

@@ -6,8 +6,6 @@
 
 本仓库即完整的客户端。解析、布局与渲染在 Animark 服务端完成，不在本仓库内。
 
-> **发布状态：** 本桥接器所依赖的托管端点 `/api/mcp` 尚未上线。
-
 ## 快速开始
 
 需要 Node.js 20 或更高版本。在项目目录执行：
@@ -122,4 +120,4 @@ npm ci && npm run build && npm test
 
 ## 许可
 
-[MIT](LICENSE)。许可范围仅限本桥接器，不包括托管的 Animark 服务。
+[MIT](LICENSE)。许可范围仅限本桥接器，不包括托管的 Animark 服务。名称与标识见 [TRADEMARKS.md](TRADEMARKS.md)。
