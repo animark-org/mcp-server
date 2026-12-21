@@ -1,5 +1,5 @@
 /**
- * AniMark MCP bridge: speaks MCP over stdio to your AI client and forwards tool calls over HTTPS.
+ * Animark MCP bridge: speaks MCP over stdio to your AI client and forwards tool calls over HTTPS.
  * stdout carries the protocol only; diagnostics go to stderr.
  */
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
@@ -15,13 +15,13 @@ export function createServer(client: BridgeClient): McpServer {
   registerTools(server, client);
   server.registerPrompt(
     "diagramming_guidelines",
-    { title: "AniMark diagramming guidelines", description: "Which diagram type to pick, DSL constraints and the validate-then-render workflow" },
+    { title: "Animark diagramming guidelines", description: "Which diagram type to pick, DSL constraints and the validate-then-render workflow" },
     () => ({ messages: [{ role: "user", content: { type: "text", text: GUIDELINES } }] }),
   );
   return server;
 }
 
-const HELP = `animark-mcp ${VERSION} - AniMark MCP bridge (stdio <-> HTTPS)
+const HELP = `animark-mcp ${VERSION} - Animark MCP bridge (stdio <-> HTTPS)
 
 Run without arguments from an MCP client. Options: --version, --help
 "animark-mcp init" writes the client configuration (see "init --help").

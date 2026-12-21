@@ -1,5 +1,24 @@
 # Changelog
 
+## 2.4.0 - 2026-12-21
+
+Works with any Animark service. `validate_dsl` `style` needs a service that supports it; on older ones the bridge drops it and says so in `warnings`.
+
+### Added
+- `validate_dsl` accepts an optional `style` (boolean): return style warnings such as literal colors, too many accent colors or font sizes that are too small. The first call with `style` asks the service once (`tools/list`) whether `validate_dsl` supports it and caches the answer in the process. If it does not (or the check fails), `style` is removed before forwarding and the result's `warnings` gets `STYLE_UNSUPPORTED_BY_SERVER`.
+- `npm run check-catalog-live`: compares `src/catalog.generated.ts` with `list_diagram_types` on the live service (exit 0 in sync, 1 differs, 2 service unreachable). Runs only in the release workflow.
+- `.github/workflows/release.yml`: publishing on a `v*` tag through npm trusted publishing (OIDC, provenance, no `NPM_TOKEN`), approved in the `release` environment. Steps are in `docs/RELEASE.md`.
+
+### Changed
+- Error hints are chosen by the `code` in the response body first (`anonymous_ip_limit`, `invalid_api_key`, `plan_quota_exhausted`, `abuse_limit`, `quota_unavailable`, `account_suspended`, plus the plan-limit codes), then by HTTP status. The service's message is kept as is, a `Retry-After` header is written into the hint as seconds, and tokens stay redacted.
+- Where to create an API token is now "avatar menu → API Token" (中文：头像菜单 → API 令牌) or https://www.animark.org/settings/tokens, in the error message, README, docs and the skill.
+- License changed from ISC to MIT.
+- The product name is written "Animark" everywhere (environment variables `ANIMARK_*` are unchanged).
+- Third-party GitHub Actions in `ci.yml` are pinned to commit SHAs and updated to `checkout` / `setup-node` v7, which removes the Node 20 deprecation notice.
+
+### Fixed
+- A 503 from the quota service no longer shows the generic "HTTP 503" with no advice; it says to retry, with the wait from `Retry-After`.
+
 ## 2.3.0 - 2026-12-18
 
 Requires an animark-web server from batch 8e or later (the Animark service, or a runner built from it): older services ignore `colorMode` and `locale` and reject the `paper` / `paper-dark` theme names. `light` / `dark` keep working everywhere.
@@ -48,7 +67,7 @@ Requires an animark-web server from batch 8e or later (the Animark service, or a
 Rebuilt as a pure open-source protocol bridge. First release built from this repository.
 
 ### Breaking
-- The server now forwards tool calls over HTTPS. Parsing, validation, linting and rendering happen on the AniMark service, so every diagram tool needs network access and sends the diagram text.
+- The server now forwards tool calls over HTTPS. Parsing, validation, linting and rendering happen on the Animark service, so every diagram tool needs network access and sends the diagram text.
 - `init` covers Claude Code and Cursor only, writes project files by default (`--global` for user files) and pins the version. `--mode local` is gone, and `--with-rules` writes nothing.
 - `ANIMARK_STUDIO_URL` is no longer read. The optional `sharp` dependency is gone.
 

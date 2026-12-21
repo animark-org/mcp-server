@@ -7,7 +7,7 @@ Requires Node.js 20 or newer.
 In your project directory:
 
 ```bash
-npx @animark-org/mcp@2.3.0 init --client cursor
+npx @animark-org/mcp@2.4.0 init --client cursor
 ```
 
 This writes `./.cursor/mcp.json`. Add `--global` for `~/.cursor/mcp.json`. To do it by hand, or to pass a key for the cloud tools:
@@ -17,7 +17,7 @@ This writes `./.cursor/mcp.json`. Add `--global` for `~/.cursor/mcp.json`. To do
   "mcpServers": {
     "animark": {
       "command": "npx",
-      "args": ["-y", "@animark-org/mcp@2.3.0"],
+      "args": ["-y", "@animark-org/mcp@2.4.0"],
       "env": { "ANIMARK_API_KEY": "${env:ANIMARK_API_KEY}" }
     }
   }
@@ -36,7 +36,7 @@ Create `.cursor/rules/animark.mdc` with this header, followed by the text of the
 
 ```
 ---
-description: AniMark diagramming rules, for requests to draw architecture, call chains, data lineage or dependencies
+description: Animark diagramming rules, for requests to draw architecture, call chains, data lineage or dependencies
 alwaysApply: false
 ---
 ```

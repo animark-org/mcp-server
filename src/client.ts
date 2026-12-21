@@ -60,6 +60,14 @@ export function redact(text: string): string {
   return text.replace(/\bamk_[A-Za-z0-9_-]+/g, "amk_***").replace(/\b(Bearer)\s+[A-Za-z0-9._~+/=-]+/gi, "$1 ***");
 }
 
+/** Appends warnings to a validate_dsl result (not to errors or non-object results). */
+export function addWarnings(result: CallToolResult, extra: { code: string; message: string }[]): CallToolResult {
+  const data = result.structuredContent as Record<string, unknown> | undefined;
+  if (extra.length === 0 || result.isError || !data) return result;
+  const merged = { ...data, warnings: [...(Array.isArray(data.warnings) ? data.warnings : []), ...extra] };
+  return { ...result, structuredContent: merged, content: [{ type: "text", text: JSON.stringify(merged, null, 2) }, ...result.content.filter((c) => c.type !== "text")] };
+}
+
 export function errorResult(e: unknown): CallToolResult {
   const code = e instanceof BridgeError ? e.code : "INTERNAL";
   return toolResult({ error: { code, message: redact(e instanceof Error ? e.message : String(e)) } }, true);
@@ -78,13 +86,49 @@ export class BridgeClient {
     const id = this.nextId++;
     const res = await this.request("POST", "", { jsonrpc: "2.0", id, method: "tools/call", params: { name, arguments: args } });
     const text = await res.text();
-    if (!res.ok) throw httpError(res.status, parseJson(text));
+    if (!res.ok) throw httpError(res.status, parseJson(text), res.headers.get("retry-after"));
     const message = res.headers.get("content-type")?.includes("text/event-stream") ? fromEventStream(text, id) : parseJson(text);
     const rpc = message as { result?: unknown; error?: { code?: number; message?: string } } | null;
     if (rpc?.error) throw new BridgeError(`RPC_${rpc.error.code ?? "ERROR"}`, rpc.error.message ?? "remote error");
     const parsed = CallToolResultSchema.safeParse(rpc?.result);
     if (!rpc?.result || !parsed.success) throw new BridgeError("BAD_RESPONSE", "The endpoint did not return an MCP tool result");
     return parsed.data;
+  }
+
+  private styleSupport: Promise<boolean> | undefined;
+
+  /** Asks the server once (tools/list) whether validate_dsl accepts `style`. Any failure counts as "not supported". */
+  supportsStyle(): Promise<boolean> {
+    this.styleSupport ??= this.probeStyle();
+    return this.styleSupport;
+  }
+
+  private async probeStyle(): Promise<boolean> {
+    try {
+      const id = this.nextId++;
+      const res = await this.request("POST", "", { jsonrpc: "2.0", id, method: "tools/list", params: {} });
+      if (!res.ok) return false;
+      const text = await res.text();
+      const message = (res.headers.get("content-type")?.includes("text/event-stream") ? fromEventStream(text, id) : parseJson(text)) as {
+        result?: { tools?: { name?: unknown; inputSchema?: { properties?: Record<string, unknown> } }[] };
+      } | null;
+      const tool = message?.result?.tools?.find((t) => t?.name === "validate_dsl");
+      return Boolean(tool?.inputSchema?.properties && "style" in tool.inputSchema.properties);
+    } catch {
+      return false;
+    }
+  }
+
+  /** validate_dsl: `style` is forwarded only to servers that advertise it; otherwise it is dropped and a warning is added. */
+  async validate(args: { dsl: string; style?: boolean }): Promise<CallToolResult> {
+    if (args.style === undefined) return this.forward("validate_dsl", args);
+    if (await this.supportsStyle()) return this.forward("validate_dsl", args);
+    const { style: _style, ...rest } = args;
+    const result = await this.forward("validate_dsl", rest);
+    if (!args.style) return result;
+    return addWarnings(result, [
+      { code: "STYLE_UNSUPPORTED_BY_SERVER", message: "This Animark server does not support the `style` option of validate_dsl, so no style warnings were checked." },
+    ]);
   }
 
   /** render_diagram: outputPath is handled here and never sent to the server. */
@@ -124,11 +168,11 @@ export class BridgeClient {
 
   private async rest(method: "GET" | "POST", pathname: string, body?: unknown): Promise<Record<string, unknown>> {
     if (!this.config.apiKey) {
-      throw new BridgeError("MISSING_API_TOKEN", "Set ANIMARK_API_KEY (create a token in AniMark under Settings > API Tokens).");
+      throw new BridgeError("MISSING_API_TOKEN", "Set ANIMARK_API_KEY (create a token via the avatar menu → API Token, or at https://www.animark.org/settings/tokens).");
     }
     const res = await this.request(method, pathname, body);
     const data = parseJson(await res.text()) as Record<string, unknown> | null;
-    if (!res.ok) throw httpError(res.status, data);
+    if (!res.ok) throw httpError(res.status, data, res.headers.get("retry-after"));
     if (!data || typeof data !== "object") throw new BridgeError("BAD_RESPONSE", "The endpoint did not return JSON");
     return data;
   }
@@ -177,28 +221,53 @@ function fromEventStream(text: string, id: number): unknown {
   return null;
 }
 
-function httpError(status: number, body: unknown): BridgeError {
+const PRICING = "https://www.animark.org/pricing";
+const TOKENS = "https://www.animark.org/settings/tokens";
+
+/** Hints keyed by the `code` in the response body (animark-web src/server/mcp/quota.ts). */
+function hintForCode(code: string, retryAfter: number | undefined): string | undefined {
+  const wait = retryAfter ? ` Retry-After: ${retryAfter}s.` : "";
+  switch (code) {
+    case "anonymous_ip_limit":
+      return ` (anonymous requests are limited per IP: set ANIMARK_API_KEY to use your own quota; create a token via the avatar menu → API Token, or at ${TOKENS}; wait before retrying.${wait})`;
+    case "invalid_api_key":
+      return ` (the API key is invalid, revoked or expired: do not retry; ask the user to create a new token via the avatar menu → API Token, or at ${TOKENS}, and update ANIMARK_API_KEY)`;
+    case "plan_quota_exhausted":
+      return ` (plan request limit reached: wait, then retry once; to raise the limit upgrade at ${PRICING}.${wait})`;
+    case "abuse_limit":
+      return ` (this key is sending unusually many requests: slow down and wait before retrying.${wait})`;
+    case "quota_unavailable":
+      return ` (the quota service is temporarily unavailable: retry shortly.${wait})`;
+    case "account_suspended":
+      return " (the account is suspended: tell the user; do not retry)";
+    case "FREE_PROJECT_LIMIT_REACHED":
+    case "TEAM_SUBSCRIPTION_REQUIRED":
+      return ` (plan limit: tell the user to upgrade at ${PRICING}; do not retry)`;
+    default:
+      return undefined;
+  }
+}
+
+function hintForStatus(status: number, retryAfter: number | undefined): string {
+  const wait = retryAfter ? ` Retry-After: ${retryAfter}s.` : "";
+  if (status === 401) return ` (check that ANIMARK_API_KEY is valid, not revoked and not expired; tokens: ${TOKENS})`;
+  if (status === 402) return ` (credits or plan limit reached: tell the user to upgrade or add credits at ${PRICING}; do not retry)`;
+  if (status === 403) return " (not allowed on the current plan or workspace: explain this to the user; do not retry)";
+  if (status === 429) return ` (rate limited: wait a little, then retry once.${wait})`;
+  if (status === 503) return ` (service temporarily unavailable: retry shortly.${wait})`;
+  if (status === 404 || status === 405) return " (this endpoint is not available on the server)";
+  return "";
+}
+
+function httpError(status: number, body: unknown, retryAfterHeader?: string | null): BridgeError {
   const data = (body ?? {}) as { code?: unknown; message?: unknown; errors?: unknown; error?: { message?: unknown } };
   const code = typeof data.code === "string" ? data.code : `HTTP_${status}`;
   const message =
     typeof data.message === "string" ? data.message : typeof data.error?.message === "string" ? data.error.message : `HTTP ${status}`;
-  const hint =
-    status === 401
-      ? " (check that ANIMARK_API_KEY is valid, not revoked and not expired)"
-      : status === 402
-        ? " (credits or plan limit reached: tell the user to upgrade or add credits at https://www.animark.org/pricing; do not retry)"
-        : status === 403
-          ? " (not allowed on the current plan or workspace: explain this to the user; do not retry)"
-          : status === 429
-            ? " (rate limited: wait a little, then retry once)"
-            : status === 404 || status === 405
-              ? " (this endpoint is not available on the server)"
-              : "";
-  const upgrade =
-    (code === "FREE_PROJECT_LIMIT_REACHED" || code === "TEAM_SUBSCRIPTION_REQUIRED") && status !== 402
-      ? " (plan limit: tell the user to upgrade at https://www.animark.org/pricing; do not retry)"
-      : "";
-  return new BridgeError(code, message + hint + upgrade, data.errors);
+  const seconds = Number.parseInt(retryAfterHeader ?? "", 10);
+  const retryAfter = Number.isFinite(seconds) && seconds > 0 ? seconds : undefined;
+  const hint = (typeof data.code === "string" ? hintForCode(code, retryAfter) : undefined) ?? hintForStatus(status, retryAfter);
+  return new BridgeError(code, message + hint, data.errors);
 }
 
 /** Restricts outputPath to a .svg file inside rootDir, including after symlinks are resolved. Creates nothing. */

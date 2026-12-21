@@ -1,27 +1,27 @@
 ---
 name: animark
 description: >-
-  Draw, update and check diagrams with AniMark (diagrams as code, `.animark` / `.amk` files). Use when the user
+  Draw, update and check diagrams with Animark (diagrams as code, `.animark` / `.amk` files). Use when the user
   wants to visualize or document system architecture, cloud or microservice topology, C4 views, sequence
   diagrams, database ER schemas, state machines, dependency graphs or data lineage; to diagram
   infrastructure-as-code from Terraform, Kubernetes, Docker Compose or SQL DDL; to simulate failure blast
   radius; or to create, edit, validate or render any `.animark` or `.amk` file.
-license: ISC
+license: MIT
 ---
 
-# AniMark diagrams
+# Animark diagrams
 
-AniMark turns a text DSL into animated diagrams (40 types). The first line of the DSL is the diagram type.
+Animark turns a text DSL into animated diagrams (40 types). The first line of the DSL is the diagram type.
 This skill takes you from real source files to a validated `.animark` file in the repository.
 
 ## Tools
 
-The AniMark MCP server provides these tools. Clients may prefix the names (for example `mcp__animark__validate_dsl`).
+The Animark MCP server provides these tools. Clients may prefix the names (for example `mcp__animark__validate_dsl`).
 
 | Tool | Required | Optional |
 |---|---|---|
 | `list_diagram_types` | none | none |
-| `validate_dsl` | `dsl` | none |
+| `validate_dsl` | `dsl`, optional `style` (style warnings) | none |
 | `lint_architecture` | `dsl` | `fanoutThreshold` (1–100, default 6) |
 | `render_diagram` | `dsl` | `theme` (`light` \| `dark`), `outputPath` (relative, ends in `.svg`) |
 | `sync_to_cloud` | `title`, `dsl` | `projectId`, `orgId` |
@@ -31,12 +31,12 @@ The AniMark MCP server provides these tools. Clients may prefix the names (for e
 A client connected straight to the hosted endpoint may also list `sync_from_codebase` (required: `manifest`);
 use it only if it is in your tool list.
 
-If the tools are missing, tell the user to run `npx @animark-org/mcp@2.3.0 init` and restart the client.
+If the tools are missing, tell the user to run `npx @animark-org/mcp@2.4.0 init` and restart the client.
 You may still draft DSL, but say clearly that it has not been validated.
 
 ## Privacy rules (apply to every step)
 
-- DSL text is sent to the AniMark service, and a `studioUrl` carries the diagram source inside the link.
+- DSL text is sent to the Animark service, and a `studioUrl` carries the diagram source inside the link.
 - Never put secrets, tokens, passwords, connection strings, private keys, personal data or internal-only
   addresses in DSL or `.animark` files. Name the thing by its role: `Orders DB`, not its host or URL.
 - Do not read `.env` or credential files to draw a diagram.
@@ -86,7 +86,7 @@ payment -> orders
 ```
 
 A relative path such as `"./payment.animark"` becomes a clickable drill-down after both files are imported
-together with AniMark Studio's batch import. Rendering a single file does not follow it. The reference file
+together with Animark Studio's batch import. Rendering a single file does not follow it. The reference file
 lists the other target forms.
 
 ## Step 3 — Validate, fix, render
@@ -99,6 +99,7 @@ Write the DSL, then always check it with the tools. Do not hand over unchecked D
 3. Read `warnings` even when `valid` is `true`:
    - `LAYOUT_FALLBACK`: the layout engine degraded to a fallback arrangement. Simplify the graph (split it,
      remove redundant or cyclic edges, shorten labels) and validate again.
+   - `STYLE_UNSUPPORTED_BY_SERVER`: you passed `style: true` but the service is too old to check styles. Ignore it.
    - `PIN_SYNTAX`, `LINK_SYNTAX`: an `@pin` or `@link` line was ignored. Correct it.
    - Findings about the system itself, such as `CHORD_CIRCULAR_DEPENDENCY_DETECTED`: report them to the user.
      Do not delete real relationships to silence them.
@@ -154,11 +155,14 @@ api:B --> T:db [SQL]
 
 | Code | Meaning | What to do |
 |---|---|---|
-| `MISSING_API_TOKEN` | No API key for a cloud tool | Ask the user to set `ANIMARK_API_KEY` in the MCP config |
+| `MISSING_API_TOKEN` | No API key for a cloud tool | Ask the user to create a token (avatar menu → API Token, or https://www.animark.org/settings/tokens) and set `ANIMARK_API_KEY` in the MCP config |
 | `UNAUTHENTICATED` | Key invalid, revoked or expired | Ask for a new token; never ask them to paste it into chat |
 | `SSO_REQUIRED` | Organization enforces SSO; the token was revoked | Sign in with SSO and create a new token |
 | `INVALID_OUTPUT_PATH` | Bad `outputPath` | Use a relative `.svg` path without `..` |
-| `HTTP_429` | Rate limit | Wait, then retry; do not count it as a fix attempt |
+| `invalid_api_key` | Key invalid, revoked or expired | Ask the user for a new token; never ask them to paste it into chat |
+| `anonymous_ip_limit`, `plan_quota_exhausted`, `abuse_limit`, `HTTP_429` | Rate limit | Wait the `Retry-After` seconds, then retry once; do not count it as a fix attempt |
+| `quota_unavailable` | Quota service down | Wait the `Retry-After` seconds, then retry |
+| `account_suspended` | Account suspended | Tell the user; do not retry |
 | `NETWORK_ERROR` | Service unreachable | Report it; do not claim the diagram was validated |
 | `FREE_PROJECT_LIMIT_REACHED`, `TEAM_SUBSCRIPTION_REQUIRED`, `FORBIDDEN` | Plan or permission limit | Explain it to the user; do not retry |
 
@@ -182,7 +186,7 @@ which shows the diagram in a sandboxed iframe. Pass the file content as `dsl`, o
 `.github/workflows/animark-check.yml`; it posts a visual diff and fails on lint errors:
 
 ```yaml
-name: AniMark check
+name: Animark check
 on: pull_request
 permissions:
   contents: read

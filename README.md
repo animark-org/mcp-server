@@ -1,10 +1,10 @@
-# AniMark MCP Server
+# Animark MCP Server
 
 **English** · [简体中文](README.zh-CN.md)
 
-`@animark-org/mcp` (v2.3.0) is an open-source, unobfuscated stdio ↔ HTTPS bridge. It connects Claude Code, Cursor, Windsurf, Cline and other MCP clients to [AniMark](https://www.animark.org), so your assistant can draw, validate, lint, render and save diagrams (40 types).
+`@animark-org/mcp` (v2.4.0) is an open-source, unobfuscated stdio ↔ HTTPS bridge. It connects Claude Code, Cursor, Windsurf, Cline and other MCP clients to [Animark](https://www.animark.org), so your assistant can draw, validate, lint, render and save diagrams (40 types).
 
-This repository is the whole client. Parsing, layout and rendering run on the AniMark service and are not part of this repository.
+This repository is the whole client. Parsing, layout and rendering run on the Animark service and are not part of this repository.
 
 > **Release status:** the hosted `/api/mcp` endpoint that the bridge forwards to is not live yet.
 
@@ -13,7 +13,7 @@ This repository is the whole client. Parsing, layout and rendering run on the An
 Requires Node.js 20 or newer. In your project directory:
 
 ```bash
-npx @animark-org/mcp@2.3.0 init
+npx @animark-org/mcp@2.4.0 init
 ```
 
 This adds an `animark` entry to `./.mcp.json` (Claude Code) and `./.cursor/mcp.json` (Cursor), keeping what is already there and backing up each file it changes.
@@ -32,7 +32,7 @@ Or configure by hand:
   "mcpServers": {
     "animark": {
       "command": "npx",
-      "args": ["-y", "@animark-org/mcp@2.3.0"]
+      "args": ["-y", "@animark-org/mcp@2.4.0"]
     }
   }
 }
@@ -45,7 +45,7 @@ Step-by-step guides: [Claude Code](docs/claude-code.md) · [Cursor](docs/cursor.
 | Tool | Purpose | API key |
 |---|---|---|
 | `list_diagram_types` | All diagram types with a minimal example each | No |
-| `validate_dsl` | Parse DSL; errors by line | No |
+| `validate_dsl` | Parse DSL; errors by line; optional `style` warnings | No |
 | `lint_architecture` | Architecture anti-pattern checks | No |
 | `render_diagram` | Static SVG, PNG preview when available, and a Studio link; optional `theme` (`paper` / `paper-dark` / `light` / `dark`) and `colorMode` (`semantic` / `literal`) | No |
 | `sync_to_cloud` | Save a diagram to your workspace | Yes |
@@ -84,7 +84,7 @@ mkdir -p .cursor/skills && cp -R /path/to/mcp-server/skills/animark .cursor/skil
 | Variable | Default | Purpose |
 |---|---|---|
 | `ANIMARK_API_URL` | `https://www.animark.org/api/mcp` | Endpoint, for self-hosting or a gateway (HTTPS only) |
-| `ANIMARK_API_KEY` | none | API token (**Settings → API Tokens**). It grants write access to your account: never commit it |
+| `ANIMARK_API_KEY` | none | API token (avatar menu → **API Token**, or https://www.animark.org/settings/tokens). It grants write access to your account: never commit it |
 | `ANIMARK_MCP_OUTPUT_DIR` | working directory | Root for `outputPath` |
 
 The 1.x names `ANIMARK_API_BASE_URL` and `ANIMARK_API_TOKEN` still work.
@@ -96,7 +96,7 @@ The 1.x names `ANIMARK_API_BASE_URL` and `ANIMARK_API_TOKEN` still work.
 - **No environment collection.** Only the variables above are read. The API key is the only one sent, as the `Authorization` header.
 - **No telemetry, no child processes, no obfuscation.**
 - **Limited writes:** the `.svg` you request with `outputPath`, and the client configuration files when you run `init`.
-- **Pinnable:** `@animark-org/mcp@2.3.0`, with transitive dependencies locked by `npm-shrinkwrap.json`.
+- **Pinnable:** `@animark-org/mcp@2.4.0`, with transitive dependencies locked by `npm-shrinkwrap.json`.
 
 **What does leave your machine:** the arguments of each tool call, including the diagram text. An assistant that has read your code may put service, table or host names into that text. Read [docs/enterprise-security.md](docs/enterprise-security.md) before using it on confidential systems.
 
@@ -135,4 +135,4 @@ Then configure your client with `"command": "node", "args": ["/absolute/path/to/
 
 ## License
 
-[ISC](LICENSE). The license covers this bridge, not the hosted AniMark service.
+[MIT](LICENSE). The license covers this bridge, not the hosted Animark service.

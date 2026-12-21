@@ -1,5 +1,5 @@
 /**
- * `animark-mcp init`: adds the AniMark server to a Claude Code or Cursor configuration file.
+ * `animark-mcp init`: adds the Animark server to a Claude Code or Cursor configuration file.
  * Runs only when you ask for it, makes no network request, and touches only the files listed in
  * configPath() plus a backup next to each file it changes.
  */
