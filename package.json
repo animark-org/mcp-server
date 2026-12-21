@@ -13,7 +13,8 @@
     "skills/",
     "README.zh-CN.md",
     "CHANGELOG.md",
-    "SECURITY.md"
+    "SECURITY.md",
+    "TRADEMARKS.md"
   ],
   "engines": {
     "node": ">=20"
