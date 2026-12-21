@@ -7,13 +7,13 @@ Requires Node.js 20 or newer.
 In your project directory:
 
 ```bash
-npx @animark-org/mcp@2.2.2 init --client claude-code
+npx @animark-org/mcp@2.3.0 init --client claude-code
 ```
 
 This writes `./.mcp.json`. Add `--global` to make it available in every project, or use Claude Code's own command:
 
 ```bash
-claude mcp add --scope user animark -- npx -y @animark-org/mcp@2.2.2
+claude mcp add --scope user animark -- npx -y @animark-org/mcp@2.3.0
 ```
 
 For the cloud tools, keep the key in each developer's environment and reference it in `.mcp.json`:
@@ -23,7 +23,7 @@ For the cloud tools, keep the key in each developer's environment and reference 
   "mcpServers": {
     "animark": {
       "command": "npx",
-      "args": ["-y", "@animark-org/mcp@2.2.2"],
+      "args": ["-y", "@animark-org/mcp@2.3.0"],
       "env": { "ANIMARK_API_KEY": "${ANIMARK_API_KEY:-}" }
     }
   }
@@ -42,6 +42,6 @@ To make the assistant follow AniMark's diagram selection rules every time, copy 
 
 ## Troubleshooting
 
-- `npx` not found on Windows: use `"command": "cmd", "args": ["/c", "npx", "-y", "@animark-org/mcp@2.2.2"]`.
+- `npx` not found on Windows: use `"command": "cmd", "args": ["/c", "npx", "-y", "@animark-org/mcp@2.3.0"]`.
 - `MISSING_API_TOKEN`: only `sync_to_cloud` and `list_workspaces` need a key.
 - `NETWORK_ERROR`: check that `www.animark.org` is reachable, and see [network controls](enterprise-security.md#network-controls).

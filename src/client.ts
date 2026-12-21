@@ -88,7 +88,7 @@ export class BridgeClient {
   }
 
   /** render_diagram: outputPath is handled here and never sent to the server. */
-  async render(args: { dsl: string; theme?: string; outputPath?: string }): Promise<CallToolResult> {
+  async render(args: { dsl: string; theme?: string; colorMode?: string; locale?: string; outputPath?: string }): Promise<CallToolResult> {
     const { outputPath, ...remoteArgs } = args;
     // Reject a bad path before anything is sent.
     const target = outputPath === undefined ? undefined : await resolveOutputPath(outputPath, this.config.outputDir);
