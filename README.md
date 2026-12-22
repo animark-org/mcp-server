@@ -2,16 +2,23 @@
 
 **English** · [简体中文](README.zh-CN.md)
 
-`@animark-org/mcp` (v2.4.0) is an open-source, unobfuscated stdio ↔ HTTPS bridge. It connects Claude Code, Cursor, Windsurf, Cline and other MCP clients to [Animark](https://www.animark.org), so your assistant can draw, validate, lint, render and save diagrams (40 types).
+`@animark-org/mcp` is an open-source, unobfuscated stdio ↔ HTTPS bridge. It connects Claude Code, Cursor, Windsurf, Cline and other MCP clients to [Animark](https://www.animark.org), so your assistant can draw, validate, lint, render and save diagrams (40 types).
 
 This repository is the whole client. Parsing, layout and rendering run on the Animark service and are not part of this repository.
+
+A diagram of the kind your assistant can draw through this bridge (fictional example, [source](assets/readme/hero.animark)):
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/animark-org/mcp-server/main/assets/readme/hero-dark.png">
+  <img alt="OAuth 2.0 login sequence diagram" src="https://raw.githubusercontent.com/animark-org/mcp-server/main/assets/readme/hero-light.png" width="640">
+</picture>
 
 ## Quick start
 
 Requires Node.js 20 or newer. In your project directory:
 
 ```bash
-npx @animark-org/mcp@2.4.0 init
+npx @animark-org/mcp@latest init
 ```
 
 This adds an `animark` entry to `./.mcp.json` (Claude Code) and `./.cursor/mcp.json` (Cursor), keeping what is already there and backing up each file it changes.
@@ -30,7 +37,7 @@ Or configure by hand:
   "mcpServers": {
     "animark": {
       "command": "npx",
-      "args": ["-y", "@animark-org/mcp@2.4.0"]
+      "args": ["-y", "@animark-org/mcp@latest"]
     }
   }
 }
@@ -87,6 +94,10 @@ mkdir -p .cursor/skills && cp -R /path/to/mcp-server/skills/animark .cursor/skil
 
 The 1.x names `ANIMARK_API_BASE_URL` and `ANIMARK_API_TOKEN` still work.
 
+## Rate limits
+
+The hosted endpoint limits requests per minute. Without `ANIMARK_API_KEY` the limit is per IP address and shared with everyone behind that address; with a token it is counted per account and depends on your plan. Current numbers: [quota table](https://www.animark.org/docs/integrations/mcp-server#hosted-endpoint-quota-requests-per-minute).
+
 ## Security commitments
 
 - **One destination.** The server sends requests only to `https://www.animark.org`, unless you set `ANIMARK_API_URL`. Redirects are refused.
@@ -94,7 +105,7 @@ The 1.x names `ANIMARK_API_BASE_URL` and `ANIMARK_API_TOKEN` still work.
 - **No environment collection.** Only the variables above are read. The API key is the only one sent, as the `Authorization` header.
 - **No telemetry, no child processes, no obfuscation.**
 - **Limited writes:** the `.svg` you request with `outputPath`, and the client configuration files when you run `init`.
-- **Pinnable:** `@animark-org/mcp@2.4.0`, with transitive dependencies locked by `npm-shrinkwrap.json`.
+- **Pinnable:** `@animark-org/mcp@<version>` (`init` writes the exact version it runs as), with transitive dependencies locked by `npm-shrinkwrap.json`.
 
 **What does leave your machine:** the arguments of each tool call, including the diagram text. An assistant that has read your code may put service, table or host names into that text. Read [docs/enterprise-security.md](docs/enterprise-security.md) before using it on confidential systems.
 

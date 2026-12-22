@@ -2,16 +2,23 @@
 
 [English](README.md) · **简体中文**
 
-`@animark-org/mcp`（v2.4.0）是开源、零混淆的轻量级 stdio ↔ HTTPS 协议桥接器，把 Claude Code、Cursor、Windsurf、Cline 等 MCP 客户端接入 [Animark](https://www.animark.org)，让 AI 助手可以绘制、校验、审计、渲染并保存图表（40 种类型）。
+`@animark-org/mcp` 是开源、零混淆的轻量级 stdio ↔ HTTPS 协议桥接器，把 Claude Code、Cursor、Windsurf、Cline 等 MCP 客户端接入 [Animark](https://www.animark.org)，让 AI 助手可以绘制、校验、审计、渲染并保存图表（40 种类型）。
 
 本仓库即完整的客户端。解析、布局与渲染在 Animark 服务端完成，不在本仓库内。
+
+用该桥接器可以画出的图（示例为虚构内容，[源码](assets/readme/hero.animark)）：
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/animark-org/mcp-server/main/assets/readme/hero-dark.png">
+  <img alt="OAuth 2.0 登录时序图" src="https://raw.githubusercontent.com/animark-org/mcp-server/main/assets/readme/hero-light.png" width="640">
+</picture>
 
 ## 快速开始
 
 需要 Node.js 20 或更高版本。在项目目录执行：
 
 ```bash
-npx @animark-org/mcp@2.4.0 init
+npx @animark-org/mcp@latest init
 ```
 
 该命令在 `./.mcp.json`（Claude Code）与 `./.cursor/mcp.json`（Cursor）中写入 `animark` 条目，保留原有内容，并为改动过的文件生成备份。
@@ -30,7 +37,7 @@ npx @animark-org/mcp@2.4.0 init
   "mcpServers": {
     "animark": {
       "command": "npx",
-      "args": ["-y", "@animark-org/mcp@2.4.0"]
+      "args": ["-y", "@animark-org/mcp@latest"]
     }
   }
 }
@@ -45,7 +52,7 @@ npx @animark-org/mcp@2.4.0 init
 | `list_diagram_types` | 全部图表类型及最小示例 | 否 |
 | `validate_dsl` | 解析 DSL，按行报错；可选 `style` 样式告警 | 否 |
 | `lint_architecture` | 架构反模式检查 | 否 |
-| `render_diagram` | SVG、PNG 预览（如可用）与 Studio 链接 | 否 |
+| `render_diagram` | 静态 SVG、PNG 预览（如可用）与 Studio 链接；可选 `theme`（`paper` / `paper-dark` / `light` / `dark`）和 `colorMode`（`semantic` / `literal`） | 否 |
 | `sync_to_cloud` | 保存图表到工作区 | 是 |
 | `list_workspaces` | 列出可写入的工作区 | 是 |
 
@@ -87,6 +94,10 @@ mkdir -p .cursor/skills && cp -R /path/to/mcp-server/skills/animark .cursor/skil
 
 1.x 的 `ANIMARK_API_BASE_URL` 与 `ANIMARK_API_TOKEN` 仍然有效。
 
+## 额度
+
+云端端点按每分钟请求数限流。不设 `ANIMARK_API_KEY` 时按 IP 地址计，同一出口的用户共用；带令牌时按账号计，上限取决于套餐。当前数值见网站的[额度表](https://www.animark.org/docs/integrations/mcp-server#云端端点额度-每分钟请求数)。
+
 ## 安全承诺
 
 - **单一出站目标：** 服务进程仅请求 `https://www.animark.org`（除非你设置了 `ANIMARK_API_URL`），拒绝重定向。
@@ -94,7 +105,7 @@ mkdir -p .cursor/skills && cp -R /path/to/mcp-server/skills/animark .cursor/skil
 - **不采集环境变量：** 仅读取上表中的变量；其中只有 API Key 会随 `Authorization` 请求头发送。
 - **无遥测、无子进程、无混淆。**
 - **写入范围有限：** 你通过 `outputPath` 指定的 `.svg`，以及执行 `init` 时的客户端配置文件。
-- **可固定版本：** `@animark-org/mcp@2.4.0`，传递依赖由 `npm-shrinkwrap.json` 锁定。
+- **可固定版本：** `@animark-org/mcp@<版本号>`（`init` 写入的就是它自身的精确版本），传递依赖由 `npm-shrinkwrap.json` 锁定。
 
 **哪些内容会离开本机：** 每次工具调用的参数，包括图表文本。读过代码的 AI 助手可能把服务名、表名或主机名写进图表。用于涉密系统前请阅读 [docs/enterprise-security.md](docs/enterprise-security.md)。
 

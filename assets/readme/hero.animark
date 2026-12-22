@@ -1,0 +1,18 @@
+sequence
+title OAuth 2.0 login sequence
+
+actor User : User
+actor App : Web app
+actor Auth : Authorization server { current: true }
+actor Api : Resource API
+
+User -> App : Click Sign in
+App -> Auth : GET /authorize
+Auth -> User : Show login and consent page
+User -> Auth : Sign in and approve
+Auth --> App : Redirect with authorization code
+App -> Auth : POST /token
+Auth --> App : Access and refresh tokens { critical: true }
+App -> Api : GET /me (Bearer token)
+Api --> App : 200 OK
+App --> User : Show signed-in page
