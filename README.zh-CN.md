@@ -2,7 +2,7 @@
 
 [English](README.md) · **简体中文**
 
-`@animark-org/mcp`是开源、零混淆的轻量级 stdio ↔ HTTPS 协议桥接器，把 Claude Code、Cursor、Windsurf、Cline 等 MCP 客户端接入 [Animark](https://www.animark.org)，让 AI 助手可以绘制、校验、审计、渲染并保存图表（40 种类型）。
+`@animark-org/mcp` 是开源、零混淆的轻量级 stdio ↔ HTTPS 协议桥接器，把 Claude Code、Cursor、Windsurf、Cline 等 MCP 客户端接入 [Animark](https://www.animark.org)，让 AI 助手可以绘制、校验、审计、渲染并保存图表（40 种类型）。
 
 本仓库即完整的客户端。解析、布局与渲染在 Animark 服务端完成，不在本仓库内。
 
@@ -96,7 +96,7 @@ mkdir -p .cursor/skills && cp -R /path/to/mcp-server/skills/animark .cursor/skil
 
 ## 额度
 
-云端端点按每分钟请求数限流。不设 `ANIMARK_API_KEY` 时按 IP 地址计，同一出口的用户共用；带令牌时按账号计，上限取决于套餐。当前数值见网站的[额度表](https://www.animark.org/docs/integrations/mcp-server)。
+云端端点按每分钟请求数限流。不设 `ANIMARK_API_KEY` 时按 IP 地址计，同一出口的用户共用；带令牌时按账号计，上限取决于套餐。当前数值见网站的[额度表](https://www.animark.org/docs/integrations/mcp-server#云端端点额度-每分钟请求数)。
 
 ## 安全承诺
 
