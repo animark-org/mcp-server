@@ -31,7 +31,7 @@ The Animark MCP server provides these tools. Clients may prefix the names (for e
 A client connected straight to the hosted endpoint may also list `sync_from_codebase` (required: `manifest`);
 use it only if it is in your tool list.
 
-If the tools are missing, tell the user to run `npx @animark-org/mcp@2.4.0 init` and restart the client.
+If the tools are missing, tell the user to run `npx @animark-org/mcp@2.4.1 init` and restart the client.
 You may still draft DSL, but say clearly that it has not been validated.
 
 ## Privacy rules (apply to every step)
@@ -93,13 +93,14 @@ lists the other target forms.
 
 Write the DSL, then always check it with the tools. Do not hand over unchecked DSL.
 
-1. Call `validate_dsl`. It returns `{ valid, diagramType, errors[], warnings? }`; each entry has `message`,
+1. Call `validate_dsl` with `style: true`. It returns `{ valid, diagramType, errors[], warnings? }`; each entry has `message`,
    and usually `code` and `line`.
 2. Fix every error at the reported line and validate again.
 3. Read `warnings` even when `valid` is `true`:
    - `LAYOUT_FALLBACK`: the layout engine degraded to a fallback arrangement. Simplify the graph (split it,
      remove redundant or cyclic edges, shorten labels) and validate again.
    - `STYLE_UNSUPPORTED_BY_SERVER`: you passed `style: true` but the service is too old to check styles. Ignore it.
+   - `STYLE_NOT_CHECKED`: the bridge could not ask the service about `style` this time. Validate again.
    - `PIN_SYNTAX`, `LINK_SYNTAX`: an `@pin` or `@link` line was ignored. Correct it.
    - Findings about the system itself, such as `CHORD_CIRCULAR_DEPENDENCY_DETECTED`: report them to the user.
      Do not delete real relationships to silence them.
@@ -109,6 +110,35 @@ Write the DSL, then always check it with the tools. Do not hand over unchecked D
 5. Call `render_diagram`, show the PNG preview if one is returned, and give the user the `studioUrl`.
 
 **Stop after 3 fix attempts.** If it still fails, show the DSL and the remaining diagnostics and ask the user.
+
+### When validation reports errors
+
+`validate_dsl` errors carry the line number and the correct form. Fix them one by one as the message says, and
+validate again until there are **zero errors and zero warnings**. The exceptions are the warnings above that you
+cannot remove by editing: findings about the system itself, and `STYLE_UNSUPPORTED_BY_SERVER`.
+
+Habits from Mermaid:
+
+| Accepted as aliases | Reported (rewrite the line) |
+|---|---|
+| Flowchart: `-->\|yes\|`, `-- yes -->`, `-.->`, `==>`, `<-`, `a -> b -> c`, `a -> b & c` | `#` comments (use `//`) |
+| Sequence: `->>`, `-->>`, `-)`, `+` / `-` suffixes, `participant c as Carol` | Shapes such as `a{Cached?}`: declare `node a : Cached? { shape: diamond }` |
+| Trailing `//` and `%%` comments | `---`, `classDef` / `style`, `click`, `note right of` |
+
+`-->` is a dashed line in Animark, not Mermaid's solid one. `autonumber` is ignored with a warning. This is not
+the full list: see "Common mistakes" in the syntax reference,
+<https://www.animark.org/docs/reference/syntax#common-mistakes>.
+
+### Flow and particles
+
+`particles: true` makes a link flow while the diagram plays.
+
+| Diagram types | `particles: true` | Flows without it |
+|---|---|---|
+| `sequence` | Do not write it (`unsupported-particles`) | Yes: messages play one by one in order; the flow pauses while Chaos Sim is on |
+| `tracing` | Not needed | Yes |
+| `kanban`, `wbs`, `tree`, `fishbone`, `gantt`, `capabilitymap`, `gitgraph`, `timeline`, `quadrant` | No visible effect; do not write it | No |
+| All other types | Works on links; keep it on the main path | No |
 
 ### Syntax reminders
 
@@ -170,14 +200,24 @@ A rejected `sync_to_cloud` for invalid DSL returns `{ synced: false, valid: fals
 
 ## Step 4 — Save and integrate
 
-1. Save the validated DSL under a descriptive name, by default in `docs/architecture/` (for example
-   `docs/architecture/checkout-overview.animark`), or where the repository already keeps diagrams. Look before
+1. Save the validated DSL as `docs/diagrams/<type>/<name>.animark` (for example
+   `docs/diagrams/sequence/call-chain.animark`), or where the repository already keeps diagrams. Look before
    overwriting an existing file, and keep its `@pin`, `@link` and comment lines.
-2. Tell the user which file was written, what it was drawn from and anything left out or inferred.
-3. Offer the next step that fits; do not apply it unasked.
+2. Call `render_diagram` with `outputPath` set to the same path ending in `.svg`
+   (`docs/diagrams/sequence/call-chain.svg`). If your tool cannot write it, save the returned SVG there yourself.
+3. In `docs/diagrams/README.md`, under a heading with the type's display name such as `Sequence` (create it if
+   missing), add or update this diagram's entry. Keep every other entry. The entry has:
+   - a title;
+   - the image, `![<title>](<type>/<name>.svg)`;
+   - the Studio link (`studioUrl`);
+   - a link to the source, `<type>/<name>.animark`;
+   - the full source inside a collapsible `<details>` block, as an `animark` code block, copied exactly from the
+     saved file rather than regenerated.
+4. Tell the user which files were written, what they were drawn from, anything left out or inferred, and the
+   Studio link.
 
-**Markdown.** Render with `outputPath` (for example `docs/architecture/checkout-overview.svg`), then link it:
-`![Checkout overview](./checkout-overview.svg)`. The SVG is a snapshot; render again when the source changes.
+The SVG is a snapshot; render it again when the source changes. Offer the next step that fits; do not apply it
+unasked.
 
 **Web pages and docs sites.** Use [`@animark-org/embed`](https://www.npmjs.com/package/@animark-org/embed),
 which shows the diagram in a sandboxed iframe. Pass the file content as `dsl`, or a public share slug as `share`.

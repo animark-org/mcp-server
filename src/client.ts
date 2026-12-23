@@ -60,12 +60,28 @@ export function redact(text: string): string {
   return text.replace(/\bamk_[A-Za-z0-9_-]+/g, "amk_***").replace(/\b(Bearer)\s+[A-Za-z0-9._~+/=-]+/gi, "$1 ***");
 }
 
+/** Replaces structuredContent and its text block, keeping other content blocks (the PNG preview). */
+function withData(result: CallToolResult, data: Record<string, unknown>): CallToolResult {
+  return { ...result, structuredContent: data, content: [{ type: "text", text: JSON.stringify(data, null, 2) }, ...result.content.filter((c) => c.type !== "text")] };
+}
+
+const SYNTAX_HINT = "SYNTAX_* entries name a line: change that line as the server's message says, then run validate_dsl again until no errors or warnings are left.";
+
+/** Adds `hint` when the service reports unsupported syntax (codes SYNTAX_*), in errors or in warnings. */
+function addSyntaxHint(result: CallToolResult): CallToolResult {
+  const data = result.structuredContent as Record<string, unknown> | undefined;
+  if (!data) return result;
+  const found = [data.errors, data.warnings].some(
+    (list) => Array.isArray(list) && list.some((i) => String((i as { code?: unknown } | null)?.code).startsWith("SYNTAX_")),
+  );
+  return found ? withData(result, { ...data, hint: SYNTAX_HINT }) : result;
+}
+
 /** Appends warnings to a validate_dsl result (not to errors or non-object results). */
 export function addWarnings(result: CallToolResult, extra: { code: string; message: string }[]): CallToolResult {
   const data = result.structuredContent as Record<string, unknown> | undefined;
   if (extra.length === 0 || result.isError || !data) return result;
-  const merged = { ...data, warnings: [...(Array.isArray(data.warnings) ? data.warnings : []), ...extra] };
-  return { ...result, structuredContent: merged, content: [{ type: "text", text: JSON.stringify(merged, null, 2) }, ...result.content.filter((c) => c.type !== "text")] };
+  return withData(result, { ...data, warnings: [...(Array.isArray(data.warnings) ? data.warnings : []), ...extra] });
 }
 
 export function errorResult(e: unknown): CallToolResult {
@@ -92,42 +108,51 @@ export class BridgeClient {
     if (rpc?.error) throw new BridgeError(`RPC_${rpc.error.code ?? "ERROR"}`, rpc.error.message ?? "remote error");
     const parsed = CallToolResultSchema.safeParse(rpc?.result);
     if (!rpc?.result || !parsed.success) throw new BridgeError("BAD_RESPONSE", "The endpoint did not return an MCP tool result");
-    return parsed.data;
+    return addSyntaxHint(parsed.data);
   }
 
-  private styleSupport: Promise<boolean> | undefined;
+  private styleSupport: Promise<boolean | undefined> | undefined;
 
-  /** Asks the server once (tools/list) whether validate_dsl accepts `style`. Any failure counts as "not supported". */
-  supportsStyle(): Promise<boolean> {
-    this.styleSupport ??= this.probeStyle();
+  /**
+   * Asks the server (tools/list) whether validate_dsl accepts `style`. Only a definite answer is cached for the
+   * process. `undefined` means the check failed (for example 401, 429 or no network), so the next call asks again.
+   */
+  supportsStyle(): Promise<boolean | undefined> {
+    this.styleSupport ??= this.probeStyle().then((answer) => {
+      if (answer === undefined) this.styleSupport = undefined;
+      return answer;
+    });
     return this.styleSupport;
   }
 
-  private async probeStyle(): Promise<boolean> {
+  private async probeStyle(): Promise<boolean | undefined> {
     try {
       const id = this.nextId++;
       const res = await this.request("POST", "", { jsonrpc: "2.0", id, method: "tools/list", params: {} });
-      if (!res.ok) return false;
+      if (!res.ok) return undefined;
       const text = await res.text();
       const message = (res.headers.get("content-type")?.includes("text/event-stream") ? fromEventStream(text, id) : parseJson(text)) as {
         result?: { tools?: { name?: unknown; inputSchema?: { properties?: Record<string, unknown> } }[] };
       } | null;
-      const tool = message?.result?.tools?.find((t) => t?.name === "validate_dsl");
-      return Boolean(tool?.inputSchema?.properties && "style" in tool.inputSchema.properties);
+      const properties = message?.result?.tools?.find((t) => t?.name === "validate_dsl")?.inputSchema?.properties;
+      return properties ? "style" in properties : undefined;
     } catch {
-      return false;
+      return undefined;
     }
   }
 
-  /** validate_dsl: `style` is forwarded only to servers that advertise it; otherwise it is dropped and a warning is added. */
+  /** validate_dsl: `style` is forwarded only to servers that advertise it; otherwise it is dropped and a warning is added. A failed forward (such as 401) throws. */
   async validate(args: { dsl: string; style?: boolean }): Promise<CallToolResult> {
     if (args.style === undefined) return this.forward("validate_dsl", args);
-    if (await this.supportsStyle()) return this.forward("validate_dsl", args);
+    const supported = await this.supportsStyle();
+    if (supported) return this.forward("validate_dsl", args);
     const { style: _style, ...rest } = args;
     const result = await this.forward("validate_dsl", rest);
     if (!args.style) return result;
     return addWarnings(result, [
-      { code: "STYLE_UNSUPPORTED_BY_SERVER", message: "This Animark server does not support the `style` option of validate_dsl, so no style warnings were checked." },
+      supported === false
+        ? { code: "STYLE_UNSUPPORTED_BY_SERVER", message: "This Animark server does not support the `style` option of validate_dsl, so no style warnings were checked." }
+        : { code: "STYLE_NOT_CHECKED", message: "Could not ask the Animark server whether it supports the `style` option, so no style warnings were checked. Call validate_dsl again." },
     ]);
   }
 
@@ -143,12 +168,7 @@ export class BridgeClient {
     if (typeof svg !== "string" || !svg.startsWith("<svg")) throw new BridgeError("BAD_RESPONSE", "No SVG in the render result; nothing was written");
     await mkdir(path.dirname(target), { recursive: true });
     await writeFile(target, svg, "utf8");
-    const saved = { ...data, savedPath: target };
-    return {
-      ...result,
-      structuredContent: saved,
-      content: [{ type: "text", text: JSON.stringify(saved, null, 2) }, ...result.content.filter((c) => c.type !== "text")],
-    };
+    return withData(result, { ...data, savedPath: target });
   }
 
   async syncToCloud(input: { title: string; dsl: string; projectId?: string; orgId?: string }): Promise<CallToolResult> {
@@ -157,7 +177,7 @@ export class BridgeClient {
       return toolResult({ synced: true, ...data });
     } catch (e) {
       // The server validates the DSL before saving.
-      if (e instanceof BridgeError && e.code === "INVALID_DSL") return toolResult({ synced: false, valid: false, errors: e.details ?? [] });
+      if (e instanceof BridgeError && e.code === "INVALID_DSL") return addSyntaxHint(toolResult({ synced: false, valid: false, errors: e.details ?? [] }));
       throw e;
     }
   }

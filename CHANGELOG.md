@@ -1,5 +1,15 @@
 # Changelog
 
+## 2.4.1 - 2026-12-23
+
+### Changed
+- Skill: diagrams are saved as `docs/diagrams/<type>/<name>.animark` and `.svg`, with an entry in `docs/diagrams/README.md`.
+- Skill: sequence diagrams play their messages by themselves and take no `particles`; a table lists where `particles` and automatic flow work; how to fix validation errors, including Mermaid habits.
+- Results that contain `SYNTAX_*` errors or warnings (from `validate_dsl`, `render_diagram` or `sync_to_cloud`) now carry a short `hint`.
+
+### Fixed
+- A 401 or any other failed check while probing for `validate_dsl` `style` was cached as "not supported" until the client restarted. Only a definite answer from the service is cached now. When the check fails but the call itself succeeds, the warning is `STYLE_NOT_CHECKED`.
+
 ## 2.4.0 - 2026-12-21
 
 Works with any Animark service. `validate_dsl` `style` needs a service that supports it; on older ones the bridge drops it and says so in `warnings`.

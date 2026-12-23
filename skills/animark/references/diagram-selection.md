@@ -20,7 +20,7 @@ for a minimal valid skeleton of the type you pick, and start from it.
 
 | ID | Use for | Typical input |
 |---|---|---|
-| `sequence` | Messages between actors in time order, protocol handshakes | API handlers, client code |
+| `sequence` | Messages between actors in time order, protocol handshakes. Messages play in order by themselves (do not write `particles`); the flow pauses while Chaos Sim is on | API handlers, client code |
 | `tracing` | Span waterfall for latency and timeout root cause | OTel or Jaeger traces |
 | `lineage` | Batch and streaming data lineage, downstream impact | ETL jobs, Kafka or Flink config, dbt models |
 | `pipeline` | CI/CD or data pipeline stages | Workflow files, build scripts |
@@ -139,7 +139,8 @@ propagation is meaningful, and do not promise it for any other type.
   - A node labelled `circuit-breaker` / `熔断` becomes `isolated` and stops the fault reaching the downstream nodes it protects.
 - **Sequence mode (1):** `sequence`. Clicking a synchronous call arrow cycles normal, timeout, error. An error blocks
   later messages that depend on the return value and activates `alt` / `else` fallback branches; a timeout only
-  raises the latency of the chain.
+  raises the latency of the chain. The diagram's automatic message flow (no `particles` needed, or wanted) pauses
+  while Chaos Sim is on.
 - **None (23):** every other type is static structure, schedule or quantitative, with no Chaos Sim.
 
 ## Colors

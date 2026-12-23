@@ -40,29 +40,64 @@ test("validate: style is dropped and a warning added when the server does not su
   assert.equal(r.structuredContent.warnings[0].code, "STYLE_UNSUPPORTED_BY_SERVER");
 });
 
-test("validate: a failed probe (error, HTTP error) counts as not supported and does not break the call", async () => {
+test("validate: a failed probe (error, HTTP error) is reported as not checked and does not break the call", async () => {
   for (const opts of [{ list: "throw" }, { list: "style", listStatus: 500 }]) {
     const { client } = server(opts);
     const r = await client.validate({ dsl: "flowchart", style: true });
     assert.deepEqual(r.structuredContent.received, { dsl: "flowchart" });
-    assert.equal(r.structuredContent.warnings[0].code, "STYLE_UNSUPPORTED_BY_SERVER");
+    assert.equal(r.structuredContent.warnings[0].code, "STYLE_NOT_CHECKED");
   }
 });
 
-test("validate: the server is probed only once, and not at all without style", async () => {
-  const { client, calls } = server();
-  await client.validate({ dsl: "a", style: true });
-  await client.validate({ dsl: "b", style: false });
-  await client.validate({ dsl: "c", style: true });
-  assert.equal(calls.filter((c) => c.method === "tools/list").length, 1);
+test("validate: a definite answer is probed only once, and nothing is probed without style", async () => {
+  for (const list of ["style", "nostyle"]) {
+    const { client, calls } = server({ list });
+    await client.validate({ dsl: "a", style: true });
+    await client.validate({ dsl: "b", style: false });
+    await client.validate({ dsl: "c", style: true });
+    assert.equal(calls.filter((c) => c.method === "tools/list").length, 1, list);
+  }
   const plain = server();
   await plain.client.validate({ dsl: "a" });
   assert.deepEqual(plain.calls.map((c) => c.method), ["tools/call"]);
   const failed = server({ list: "throw" });
   await failed.client.validate({ dsl: "a", style: true });
   await failed.client.validate({ dsl: "a", style: true });
-  assert.equal(failed.calls.filter((c) => c.method === "tools/list").length, 1);
+  assert.equal(failed.calls.filter((c) => c.method === "tools/list").length, 2);
   assert.equal(callsOf(failed.calls).length, 2);
+});
+
+test("validate: a 401 is not cached as 'style unsupported'; style works once auth recovers, same client", async () => {
+  for (const status of [401, 403]) {
+    let authorized = false;
+    const { client: ok, calls } = server();
+    const fetchImpl = ok.fetchImpl;
+    const client = new BridgeClient({ apiUrl: DEFAULT_API_URL, outputDir: "/tmp" }, async (url, init) =>
+      authorized ? fetchImpl(url, init) : json({ code: "invalid_api_key", message: "no" }, status),
+    );
+    await assert.rejects(client.validate({ dsl: "flowchart", style: true }), { code: "invalid_api_key" });
+    authorized = true;
+    const r = await client.validate({ dsl: "flowchart", style: true });
+    assert.deepEqual(r.structuredContent.received, { dsl: "flowchart", style: true });
+    assert.deepEqual(r.structuredContent.warnings, []);
+    assert.deepEqual(calls.map((c) => c.method), ["tools/list", "tools/call"]);
+  }
+});
+
+test("SYNTAX_* errors and warnings get a short fix hint; other results do not", async () => {
+  const run = async (data) => {
+    const client = new BridgeClient({ apiUrl: DEFAULT_API_URL, outputDir: "/tmp" }, async (_u, init) =>
+      json({ jsonrpc: "2.0", id: JSON.parse(init.body).id, result: { content: [{ type: "text", text: "x" }], structuredContent: data } }),
+    );
+    return client.validate({ dsl: "flowchart" });
+  };
+  const error = await run({ valid: false, errors: [{ line: 2, code: "SYNTAX_HASH_COMMENT", message: "m" }] });
+  assert.match(error.structuredContent.hint, /change that line as the server's message says/);
+  assert.match(error.content[0].text, /"hint"/);
+  const warning = await run({ valid: true, errors: [], warnings: [{ code: "SYNTAX_IGNORED_DIRECTIVE" }] });
+  assert.ok(warning.structuredContent.hint);
+  const other = await run({ valid: false, errors: [{ code: "PARSE_ERROR" }] });
+  assert.equal(other.structuredContent.hint, undefined);
 });
 
 test("validate: style:false on an old server adds no warning", async () => {
