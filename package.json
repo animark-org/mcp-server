@@ -1,6 +1,6 @@
 {
   "name": "@animark-org/mcp",
-  "version": "2.4.0",
+  "version": "2.4.1",
   "description": "Animark MCP bridge: a small stdio-to-HTTPS connector for Claude Code, Cursor, Windsurf, Cline and other MCP clients",
   "type": "module",
   "bin": {

@@ -37,29 +37,29 @@ Repository → **Settings** → **Environments** → **New environment** → nam
 2. **Deployment branches and tags**: choose "Selected branches and tags" → **Add deployment branch or tag rule** → type **Tag** (not Branch), pattern `v*`. If the rule does not allow the tag, the publish job fails before any step starts, with the annotation "Tag \"v2.4.0\" is not allowed to deploy to release due to environment protection rules".
 3. Do not add secrets to this environment. Publishing needs none.
 
-## Releasing 2.4.0
+## Releasing 2.4.1
 
-On `main`, after the 20b PR is merged, with `package.json` at `2.4.0` and `CHANGELOG.md` containing `## 2.4.0`:
+On `main`, after the release PR is merged, with `package.json` at `2.4.1` and `CHANGELOG.md` containing `## 2.4.1`:
 
 ```bash
 git checkout main && git pull --ff-only
 git status                      # must be clean
 npm ci && npm run typecheck && npm run build && npm test && npm pack --dry-run
-git tag -a v2.4.0 -m "v2.4.0"
-git push origin v2.4.0
+git tag -a v2.4.1 -m "v2.4.1"
+git push origin v2.4.1
 ```
 
 Then open the run under **Actions** → **Release**. When `verify` is green, the `publish` job waits: click **Review deployments**, tick `release`, **Approve and deploy**.
 
-If `check-catalog-live` fails, the catalog is out of date with the live site: run `npm run sync-catalog` against a current animark-web checkout, commit, move the tag (`git tag -d v2.4.0; git push origin :refs/tags/v2.4.0`, then tag again), but only before anything was published.
+If `check-catalog-live` fails, the catalog is out of date with the live site: run `npm run sync-catalog` against a current animark-web checkout, commit, move the tag (`git tag -d v2.4.1; git push origin :refs/tags/v2.4.1`, then tag again), but only before anything was published.
 
 ## After publishing: checklist
 
-- [ ] The run is green and the GitHub Release `v2.4.0` exists.
-- [ ] `npm view @animark-org/mcp version` prints `2.4.0`; `npm view @animark-org/mcp license` prints `MIT`.
-- [ ] The package page on npmjs.com shows version 2.4.0 and the MIT license, and a **Provenance** section ("Built and signed on GitHub Actions") linking to the commit, `release.yml` and the run.
+- [ ] The run is green and the GitHub Release `v2.4.1` exists.
+- [ ] `npm view @animark-org/mcp version` prints `2.4.1`; `npm view @animark-org/mcp license` prints `MIT`.
+- [ ] The package page on npmjs.com shows version 2.4.1 and the MIT license, and a **Provenance** section ("Built and signed on GitHub Actions") linking to the commit, `release.yml` and the run.
 - [ ] `npm audit signatures` in a scratch project that installed the package reports a verified registry signature and provenance attestation.
 - [ ] The package page's files list contains `bin`, `dist`, `docs`, `skills`, `README.md`, `README.zh-CN.md`, `CHANGELOG.md`, `SECURITY.md`, `LICENSE` and nothing else (no `src/`).
-- [ ] `npx @animark-org/mcp@2.4.0 --version` prints `2.4.0`.
+- [ ] `npx @animark-org/mcp@2.4.1 --version` prints `2.4.1`.
 - [ ] No `NPM_TOKEN` secret exists in the repository.
-- [ ] Tell the owners of the `animark` facade repository to change the MCP version to 2.4.0, and of animark-web to document `style` (see `docs/followups-20b.md`).
+- [ ] Tell the owners of the `animark` facade repository to change the MCP version to 2.4.1.

@@ -1,2 +1,2 @@
 /** Kept in step with package.json (the smoke test checks this). */
-export const VERSION = "2.4.0";
+export const VERSION = "2.4.1";
